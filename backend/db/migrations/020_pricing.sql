@@ -50,10 +50,23 @@ CREATE TABLE IF NOT EXISTS public.voucher_types (
     CHECK (is_active = FALSE OR price_cents IS NOT NULL)
 );
 
-DROP TRIGGER IF EXISTS update_voucher_types_updated_at ON public.voucher_types;
-CREATE TRIGGER update_voucher_types_updated_at
+-- Own trigger function: public.update_updated_at_column() from 001 does not
+-- exist in every environment (production only has storage's internal one).
+CREATE OR REPLACE FUNCTION public.voucher_types_set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS voucher_types_set_updated_at ON public.voucher_types;
+CREATE TRIGGER voucher_types_set_updated_at
   BEFORE UPDATE ON public.voucher_types
-  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+  FOR EACH ROW EXECUTE FUNCTION public.voucher_types_set_updated_at();
 
 -- Seed the two initial voucher types, inactive and without price.
 INSERT INTO public.voucher_types (name, services_count, sort_order)
