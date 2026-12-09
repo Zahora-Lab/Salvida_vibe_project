@@ -61,6 +61,7 @@
     "prms": "Mis usuarios del servicio",
     "users": "Responsables",
     "addresses": "Direcciones",
+    "pricing": "Tarifas",
     "settings": "Ajustes",
     "superadmin": "Super Admin",
     "brand": "Salvida",
@@ -653,6 +654,56 @@
       "email": "hola@salvida.es",
       "phone": "644 57 26 04",
       "copy": "© 2025 Salvida. Movilidad con dignidad."
+    }
+  },
+  "pricing": {
+    "title": "Tarifas y bonos",
+    "subtitle": "Precio del servicio y catálogo de bonos",
+    "perService": "{{price}} por servicio",
+    "errors": {
+      "invalidPrice": "Introduce un importe válido, por ejemplo 45 o 45,50"
+    },
+    "unit": {
+      "title": "Precio por servicio",
+      "description": "Precio final con IVA incluido, igual para todos los motivos de servicio. Cada reserva guarda el precio vigente al crearse: cambiarlo no afecta a las reservas existentes.",
+      "label": "Precio (€)",
+      "save": "Guardar precio",
+      "current": "Precio vigente: {{price}} desde el {{date}}",
+      "notConfigured": "Aún no hay precio configurado. Las reservas nuevas se crearán sin precio hasta que lo guardes."
+    },
+    "vouchers": {
+      "title": "Bonos",
+      "description": "Paquetes de servicios a precio reducido. Solo los bonos activos se ofrecen a los responsables. Un bono no se borra: desactívalo si deja de venderse.",
+      "add": "Nuevo bono",
+      "empty": "Todavía no hay bonos.",
+      "services_one": "{{count}} servicio",
+      "services_other": "{{count}} servicios",
+      "noPrice": "Sin precio",
+      "saving": "Ahorro {{percent}} %",
+      "toggleActive": "Activar {{name}}",
+      "edit": "Editar {{name}}"
+    },
+    "voucherModal": {
+      "createTitle": "Nuevo bono",
+      "editTitle": "Editar bono",
+      "name": "Nombre",
+      "namePlaceholder": "Bono 5 servicios",
+      "services": "Número de servicios",
+      "price": "Precio del bono (€, IVA incluido)",
+      "active": "Activo",
+      "activeHint": "Un bono activo necesita precio.",
+      "errors": {
+        "name": "El nombre es obligatorio",
+        "services": "Introduce un número entero mayor que 0",
+        "activeNeedsPrice": "Pon un precio antes de activar el bono"
+      }
+    },
+    "toast": {
+      "unitPriceSaved": "Precio actualizado",
+      "unitPriceError": "Error al guardar el precio",
+      "voucherCreated": "Bono creado",
+      "voucherSaved": "Bono actualizado",
+      "voucherError": "Error al guardar el bono"
     }
   }
 }

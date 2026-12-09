@@ -77,6 +77,30 @@ export interface Booking {
   owner_name?: string;
   signed_at?: string;
   signature_url?: string;
+  /** Price frozen when the booking was created (#69). Null for older bookings. */
+  unit_price_cents?: number | null;
+  currency?: string | null;
+}
+
+export interface UnitPrice {
+  amount_cents: number;
+  currency: string;
+  valid_from: string;
+}
+
+export interface VoucherType {
+  id: string;
+  name: string;
+  services_count: number;
+  price_cents: number | null;
+  currency: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface Pricing {
+  unit_price: UnitPrice | null;
+  voucher_types: VoucherType[];
 }
 
 export interface Notification {

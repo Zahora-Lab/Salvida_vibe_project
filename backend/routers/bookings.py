@@ -7,6 +7,7 @@ from models.booking import (
     BookingStatusUpdate, BookingCancel, BookingSign,
 )
 from services.contract_pdf import generate_contract_pdf
+from services.pricing import get_current_unit_price
 from auth.dependencies import get_current_user
 from auth.roles import is_admin, require_admin
 from services.notifications import send_push_to_user
@@ -54,6 +55,8 @@ def _row_to_booking(row: dict, prm_name: str = "", prm_avatar: Optional[str] = N
         owner_name=owner_name,
         signed_at=row.get("signed_at"),
         signature_url=row.get("signature_url"),
+        unit_price_cents=row.get("unit_price_cents"),
+        currency=row.get("currency"),
     )
 
 
@@ -215,6 +218,10 @@ async def create_booking(body: BookingCreate, background_tasks: BackgroundTasks,
     owner_profile = supabase.table("profiles").select("is_demo").eq("id", booking_owner).single().execute()
     inherited_is_demo = owner_profile.data.get("is_demo", False) if owner_profile.data else False
 
+    # Freeze the current unit price on the booking (#69). If no price has been
+    # configured yet the booking is still created, without price.
+    unit_price = get_current_unit_price(supabase)
+
     payload = {
         "prm_id": body.prmId,
         "start_time": body.startTime,
@@ -232,6 +239,8 @@ async def create_booking(body: BookingCreate, background_tasks: BackgroundTasks,
         "created_by": booking_owner,
         "created_by_admin": caller_is_admin,
         "is_demo": inherited_is_demo,
+        "unit_price_cents": unit_price.amount_cents if unit_price else None,
+        "currency": unit_price.currency if unit_price else None,
     }
 
     result = supabase.table("bookings").insert(payload).execute()
