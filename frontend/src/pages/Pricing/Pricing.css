@@ -1,0 +1,136 @@
+.pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pricing__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pricing__section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pricing__section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-primary);
+}
+
+.pricing__section-header--split {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.pricing__section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.pricing__section-desc,
+.pricing__meta {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.pricing__unit-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pricing__unit-form > :first-child {
+  flex: 0 1 240px;
+}
+
+.pricing__voucher-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pricing__voucher {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.pricing__voucher--inactive .pricing__voucher-info,
+.pricing__voucher--inactive .pricing__voucher-price {
+  opacity: 0.6;
+}
+
+.pricing__voucher-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pricing__voucher-name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.pricing__voucher-detail {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.pricing__voucher-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pricing__voucher-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.pricing__voucher-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .pricing__section {
+    padding: 16px;
+  }
+
+  .pricing__voucher {
+    flex-wrap: wrap;
+  }
+
+  .pricing__voucher-info {
+    flex-basis: 100%;
+  }
+
+  .pricing__voucher-actions {
+    margin-left: auto;
+  }
+}
