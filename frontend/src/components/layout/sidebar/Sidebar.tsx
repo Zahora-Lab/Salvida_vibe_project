@@ -8,6 +8,7 @@ import {
   UserCog,
   ShieldCheck,
   FlaskConical,
+  Euro,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
@@ -32,6 +33,13 @@ const allNavItems = [
     icon: MapPin,
     labelKey: "nav.addresses",
     path: "/app/addresses",
+    adminOnly: true,
+    superAdminOnly: false,
+  },
+  {
+    icon: Euro,
+    labelKey: "nav.pricing",
+    path: "/app/pricing",
     adminOnly: true,
     superAdminOnly: false,
   },

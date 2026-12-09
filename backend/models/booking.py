@@ -104,6 +104,9 @@ class Booking(BookingBase):
     owner_name: Optional[str] = None
     signed_at: Optional[str] = None
     signature_url: Optional[str] = None
+    # Price frozen when the booking was created (#69). None for older bookings.
+    unit_price_cents: Optional[int] = None
+    currency: Optional[str] = None
 
     model_config = {"from_attributes": True}
 

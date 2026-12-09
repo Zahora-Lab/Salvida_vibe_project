@@ -22,6 +22,7 @@ const NewBooking   = lazy(() => import('./pages/NewBooking/NewBooking'));
 const EditBooking  = lazy(() => import('./pages/EditBooking/EditBooking'));
 const Addresses    = lazy(() => import('./pages/Addresses/Addresses'));
 const Users        = lazy(() => import('./pages/Users/Users'));
+const Pricing      = lazy(() => import('./pages/Pricing/Pricing'));
 const SuperAdmin   = lazy(() => import('./pages/SuperAdmin/SuperAdmin'));
 
 // Legal pages — lazy loaded
@@ -61,6 +62,7 @@ export default function App() {
               <Route element={<RoleGuard allowed={['admin', 'superadmin']} />}>
                 <Route path="addresses" element={<Addresses />} />
                 <Route path="users" element={<Users />} />
+                <Route path="pricing" element={<Pricing />} />
               </Route>
 
               {/* Superadmin-only routes */}

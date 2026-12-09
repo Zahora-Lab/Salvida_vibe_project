@@ -1,0 +1,27 @@
+.voucher-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.voucher-modal__hint {
+  margin: -8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.voucher-modal__active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.voucher-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
