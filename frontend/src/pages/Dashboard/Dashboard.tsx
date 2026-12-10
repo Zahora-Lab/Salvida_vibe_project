@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import {
   useBookings,
   useDeleteBooking,
+  useCancelBooking,
   useUpdateBookingStatus,
 } from '../../hooks/useBookings';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -29,6 +30,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Chip } from '@/components/ui/chip';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useRefundBookingVoucher } from '../../hooks/useVouchers';
 import './Dashboard.css';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -68,6 +71,9 @@ export default function Dashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const deleteBooking = useDeleteBooking();
+  const cancelBooking = useCancelBooking();
+  const refundVoucher = useRefundBookingVoucher();
+  const [refundingBooking, setRefundingBooking] = useState<Booking | null>(null);
   const updateStatus = useUpdateBookingStatus();
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
@@ -401,6 +407,8 @@ export default function Dashboard() {
                         updateStatus.mutate({ id: booking.id, status })
                       }
                       onSign={() => setSigningBooking(booking)}
+                      onCancel={() => cancelBooking.mutate({ id: booking.id })}
+                      onRefundVoucher={() => setRefundingBooking(booking)}
                       isAdmin={isAdmin}
                     />
                   ))}
@@ -481,6 +489,8 @@ export default function Dashboard() {
                       updateStatus.mutate({ id: booking.id, status })
                     }
                     onSign={() => setSigningBooking(booking)}
+                    onCancel={() => cancelBooking.mutate({ id: booking.id })}
+                    onRefundVoucher={() => setRefundingBooking(booking)}
                     isAdmin={isAdmin}
                     showDate
                   />
@@ -492,6 +502,21 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {refundingBooking && (
+        <ConfirmDialog
+          open
+          title={t('vouchers.refundDialog.title')}
+          description={t('vouchers.refundDialog.description', { prm: refundingBooking.prmName })}
+          confirmLabel={t('vouchers.refundDialog.confirm')}
+          cancelLabel={t('common.cancel')}
+          onCancel={() => setRefundingBooking(null)}
+          onConfirm={() => {
+            refundVoucher.mutate({ bookingId: refundingBooking.id });
+            setRefundingBooking(null);
+          }}
+        />
+      )}
 
       {signingBooking && (
         <ContractModal

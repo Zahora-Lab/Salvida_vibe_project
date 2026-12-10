@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from postgrest import APIError as PostgrestAPIError
 
 from auth.dependencies import get_current_user
 from auth.roles import is_admin, require_admin
@@ -16,6 +17,10 @@ from services.pricing import get_current_unit_price
 router = APIRouter()
 
 DEFAULT_CURRENCY = "EUR"
+# Postgres foreign_key_violation: the row is still referenced elsewhere.
+FK_VIOLATION = "23503"
+# Postgres invalid_text_representation: e.g. an id that is not a UUID.
+INVALID_TEXT_REPRESENTATION = "22P02"
 
 
 def _row_to_voucher_type(row: dict) -> VoucherType:
@@ -91,8 +96,6 @@ def create_voucher_type(body: VoucherTypeCreate, user: dict = Depends(get_curren
 
 # ---------------------------------------------------------------------------
 # PUT /api/pricing/voucher-types/{id}  (admin)
-# There is no DELETE: voucher types will be referenced by assigned vouchers
-# (#71), so they are deactivated instead.
 # ---------------------------------------------------------------------------
 @router.put("/voucher-types/{voucher_type_id}", response_model=VoucherType)
 def update_voucher_type(
@@ -130,3 +133,29 @@ def update_voucher_type(
     if not result.data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Voucher type not found")
     return _row_to_voucher_type(result.data[0])
+
+
+# ---------------------------------------------------------------------------
+# DELETE /api/pricing/voucher-types/{id}  (admin)
+# Only voucher types that were never assigned can be deleted. Assigned
+# vouchers (#71) reference voucher_types with ON DELETE RESTRICT, so Postgres
+# rejects the delete and we answer 409: those types must be deactivated.
+# ---------------------------------------------------------------------------
+@router.delete("/voucher-types/{voucher_type_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_voucher_type(voucher_type_id: str, user: dict = Depends(get_current_user)):
+    require_admin(user)
+    supabase = get_supabase()
+    try:
+        result = supabase.table("voucher_types").delete().eq("id", voucher_type_id).execute()
+    except PostgrestAPIError as exc:
+        if getattr(exc, "code", None) == FK_VIOLATION:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Voucher type already assigned; deactivate it instead",
+            )
+        if getattr(exc, "code", None) == INVALID_TEXT_REPRESENTATION:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Voucher type not found")
+        raise
+    if not result.data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Voucher type not found")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

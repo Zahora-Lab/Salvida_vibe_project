@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Euro, Pencil, Plus, Ticket } from 'lucide-react';
+import { Euro, Pencil, Plus, Ticket, Trash2 } from 'lucide-react';
 import Header from '../../components/layout/header/Header';
 import { Button, IconButton } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -9,8 +9,14 @@ import { Badge } from '../../components/ui/badge';
 import { Switch } from '../../components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import VoucherTypeModal from '@/components/features/pricing/voucher-type-modal/VoucherTypeModal';
-import { usePricing, useUpdateUnitPrice, useUpdateVoucherType } from '../../hooks/usePricing';
+import {
+  useDeleteVoucherType,
+  usePricing,
+  useUpdateUnitPrice,
+  useUpdateVoucherType,
+} from '../../hooks/usePricing';
 import { centsToInput, formatPrice, parsePriceInput, voucherSavingPercent } from '../../lib/price';
 import { formatLastVisit } from '../../utils';
 import type { VoucherType } from '../../types';
@@ -23,6 +29,7 @@ export default function Pricing() {
   const { data, isLoading } = usePricing();
   const updateUnitPrice = useUpdateUnitPrice();
   const updateVoucher = useUpdateVoucherType();
+  const deleteVoucher = useDeleteVoucherType();
 
   const unitPrice = data?.unit_price ?? null;
   const vouchers = data?.voucher_types ?? [];
@@ -30,6 +37,7 @@ export default function Pricing() {
   const [priceInput, setPriceInput] = useState('');
   const [priceTouched, setPriceTouched] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
+  const [voucherToDelete, setVoucherToDelete] = useState<VoucherType | null>(null);
 
   // Prefill with the current price once it arrives (and after each save).
   useEffect(() => {
@@ -202,6 +210,12 @@ export default function Pricing() {
                         icon={<Pencil size={16} />}
                         onClick={() => setModal({ mode: 'edit', voucherType: v })}
                       />
+                      <IconButton
+                        label={t('pricing.vouchers.delete', { name: v.name })}
+                        icon={<Trash2 size={16} />}
+                        disabled={deleteVoucher.isPending}
+                        onClick={() => setVoucherToDelete(v)}
+                      />
                     </div>
                   </li>
                 );
@@ -216,6 +230,22 @@ export default function Pricing() {
           voucherType={modal.mode === 'edit' ? modal.voucherType : undefined}
           nextSortOrder={nextSortOrder}
           onClose={() => setModal(null)}
+        />
+      )}
+
+      {voucherToDelete && (
+        <ConfirmDialog
+          open
+          variant="danger"
+          title={t('pricing.deleteDialog.title')}
+          description={t('pricing.deleteDialog.description', { name: voucherToDelete.name })}
+          confirmLabel={t('pricing.deleteDialog.confirm')}
+          cancelLabel={t('common.cancel')}
+          onCancel={() => setVoucherToDelete(null)}
+          onConfirm={() => {
+            deleteVoucher.mutate(voucherToDelete.id);
+            setVoucherToDelete(null);
+          }}
         />
       )}
     </div>

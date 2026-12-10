@@ -294,7 +294,8 @@
     },
     "menu": {
       "archive": "Archivar responsable",
-      "restore": "Restaurar responsable"
+      "restore": "Restaurar responsable",
+      "vouchers": "Bonos"
     },
     "toast": {
       "statusUpdated": "Estado del responsable actualizado",
@@ -377,6 +378,17 @@
       "Pending": "Pendiente",
       "Completed": "Completada",
       "Cancelled": "Cancelada"
+    },
+    "payment": {
+      "title": "Forma de pago",
+      "single": "Pago único",
+      "singleHint": "{{price}} por este servicio, IVA incluido",
+      "singleNoPrice": "Se paga este servicio por separado",
+      "voucher": "Cargo al bono",
+      "voucherHint_one": "Queda {{count}} servicio en «{{name}}»",
+      "voucherHint_other": "Quedan {{count}} servicios en «{{name}}»",
+      "voucherNone": "No hay bono activo con servicios disponibles",
+      "voucherPickOwner": "Elige primero el responsable"
     }
   },
   "settings": {
@@ -396,7 +408,8 @@
       "security": "Seguridad",
       "appearance": "Apariencia",
       "language": "Idioma",
-      "rrss": "RRSS"
+      "rrss": "RRSS",
+      "vouchers": "Bonos"
     },
     "rrss": {
       "title": "Redes Sociales",
@@ -673,7 +686,7 @@
     },
     "vouchers": {
       "title": "Bonos",
-      "description": "Paquetes de servicios a precio reducido. Solo los bonos activos se ofrecen a los responsables. Un bono no se borra: desactívalo si deja de venderse.",
+      "description": "Paquetes de servicios a precio reducido. Solo los bonos activos se ofrecen a los responsables. Un bono que ya se ha asignado a alguien no se puede eliminar: desactívalo si deja de venderse.",
       "add": "Nuevo bono",
       "empty": "Todavía no hay bonos.",
       "services_one": "{{count}} servicio",
@@ -681,7 +694,8 @@
       "noPrice": "Sin precio",
       "saving": "Ahorro {{percent}} %",
       "toggleActive": "Activar {{name}}",
-      "edit": "Editar {{name}}"
+      "edit": "Editar {{name}}",
+      "delete": "Eliminar {{name}}"
     },
     "voucherModal": {
       "createTitle": "Nuevo bono",
@@ -703,7 +717,84 @@
       "unitPriceError": "Error al guardar el precio",
       "voucherCreated": "Bono creado",
       "voucherSaved": "Bono actualizado",
-      "voucherError": "Error al guardar el bono"
+      "voucherError": "Error al guardar el bono",
+      "voucherDeleted": "Bono eliminado",
+      "voucherDeleteError": "Error al eliminar el bono",
+      "voucherInUse": "Este bono ya está asignado y no se puede eliminar. Desactívalo para que deje de ofrecerse."
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar el bono?",
+      "description": "Se eliminará «{{name}}» del catálogo. Esta acción no se puede deshacer.",
+      "confirm": "Eliminar"
+    }
+  },
+  "vouchers": {
+    "title": "Bonos",
+    "descAdmin": "Asigna un bono del catálogo a un responsable. Cada reserva pagada con bono descuenta un servicio al crearse; si se cancela, confirma tú la devolución desde la reserva.",
+    "descUser": "Tus bonos y en qué reservas se han usado. Cada reserva pagada con bono descuenta un servicio.",
+    "owner": "Responsable",
+    "pickOwner": "Elige un responsable para ver sus bonos.",
+    "active": "Bono activo",
+    "noActive": "No hay ningún bono activo.",
+    "balance": "Quedan {{remaining}} de {{total}} servicios",
+    "assignedOn": "Asignado el {{date}} · {{price}}",
+    "cancel": "Anular bono",
+    "assign": "Asignar bono",
+    "noTypes": "No hay bonos activos en el catálogo. Créalos o actívalos en Tarifas.",
+    "type": "Tipo de bono",
+    "typePlaceholder": "Elige un bono…",
+    "notes": "Notas (opcional)",
+    "notesPlaceholder": "Ej.: pagado por transferencia el 10/12",
+    "assignButton": "Asignar bono",
+    "history": "Historial de bonos",
+    "usedOf": "{{used}} de {{total}} usados",
+    "movements": "Movimientos de «{{name}}»",
+    "bookingOf": "reserva de {{prm}} del {{date}}",
+    "status": {
+      "active": "Activo",
+      "exhausted": "Agotado",
+      "cancelled": "Anulado"
+    },
+    "kind": {
+      "assign": "Bono asignado",
+      "consume": "Servicio usado en una reserva",
+      "refund": "Servicio devuelto al bono",
+      "cancel": "Bono anulado"
+    },
+    "badge": {
+      "paid": "Bono",
+      "refundPending": "Devolución pendiente"
+    },
+    "actions": {
+      "refund": "Devolver servicio al bono"
+    },
+    "refundDialog": {
+      "title": "¿Devolver el servicio al bono?",
+      "description": "La reserva de {{prm}} está cancelada. Se devolverá 1 servicio al bono del responsable y la reserva ya no se podrá reactivar.",
+      "confirm": "Devolver servicio"
+    },
+    "cancelDialog": {
+      "title": "¿Anular el bono?",
+      "description_one": "Se anulará «{{name}}» y se perderá {{count}} servicio sin usar. Esta acción no se puede deshacer.",
+      "description_other": "Se anulará «{{name}}» y se perderán {{count}} servicios sin usar. Esta acción no se puede deshacer.",
+      "confirm": "Anular bono"
+    },
+    "errors": {
+      "alreadyActive": "Este responsable ya tiene un bono activo con servicios disponibles.",
+      "noBalance": "No quedan servicios en el bono. Elige pago único o asigna un bono nuevo.",
+      "typeUnavailable": "Ese tipo de bono no está activo o no tiene precio.",
+      "alreadyRefunded": "El servicio de esta reserva ya se devolvió al bono.",
+      "notCancelled": "Cancela la reserva antes de devolver el servicio al bono.",
+      "cannotDelete": "Las reservas pagadas con bono no se eliminan: cancélala.",
+      "refundedStaysCancelled": "El servicio de esta reserva ya se devolvió al bono; crea una reserva nueva."
+    },
+    "toast": {
+      "assigned": "Bono asignado",
+      "assignError": "Error al asignar el bono",
+      "cancelled": "Bono anulado",
+      "cancelError": "Error al anular el bono",
+      "refunded": "Servicio devuelto al bono",
+      "refundError": "Error al devolver el servicio"
     }
   }
 }

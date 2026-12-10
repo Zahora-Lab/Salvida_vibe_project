@@ -80,6 +80,51 @@ export interface Booking {
   /** Price frozen when the booking was created (#69). Null for older bookings. */
   unit_price_cents?: number | null;
   currency?: string | null;
+  /** #71: null for bookings created before vouchers existed. */
+  payment_method?: PaymentMethod | null;
+  voucher_id?: string | null;
+  /** Set when an admin returned this booking's service to the voucher. */
+  voucher_refunded_at?: string | null;
+}
+
+export type PaymentMethod = 'single' | 'voucher';
+
+export interface Voucher {
+  id: string;
+  owner_id: string;
+  voucher_type_id: string;
+  name: string;
+  services_total: number;
+  services_used: number;
+  services_remaining: number;
+  price_cents: number;
+  currency: string;
+  notes: string | null;
+  /** Not cancelled and with services left. */
+  is_active: boolean;
+  cancelled_at: string | null;
+  created_at: string;
+}
+
+export interface VoucherBalance {
+  owner_id: string;
+  services_remaining: number;
+  voucher: Voucher | null;
+}
+
+export type VoucherMovementKind = 'assign' | 'consume' | 'refund' | 'cancel';
+
+export interface VoucherMovement {
+  id: string;
+  voucher_id: string;
+  kind: VoucherMovementKind;
+  units: number;
+  note: string | null;
+  booking_id: string | null;
+  booking_date: string | null;
+  prm_name: string | null;
+  created_by_name: string | null;
+  created_at: string;
 }
 
 export interface UnitPrice {

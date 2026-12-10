@@ -8,10 +8,13 @@ import UserSelector from '../../components/features/user/user-selector/UserSelec
 import { DateInput } from '../../components/ui/date-input';
 import { TimeInput } from '../../components/ui/time-input';
 import { useCreateBooking } from '../../hooks/useBookings';
+import { usePricing } from '../../hooks/usePricing';
+import { useVoucherBalance } from '../../hooks/useVouchers';
+import { formatPrice } from '../../lib/price';
 import { usePrms } from '../../hooks/usePrms';
 import { useAuthStore } from '../../store/useAuthStore';
 import { todayIso, cardState } from '../../utils';
-import type { Address, UserProfile } from '../../types';
+import type { Address, PaymentMethod, UserProfile } from '../../types';
 import { Button, BackButton } from '../../components/ui/button';
 import { Avatar } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
@@ -30,6 +33,7 @@ export default function NewBooking() {
   const [date, setDate] = useState(() => (location.state as { date?: string } | null)?.date || todayIso());
   const [time, setTime] = useState('');
   const [observations, setObservations] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('single');
 
   // Admin: selected user
   const [selectedOwnerId, setSelectedOwnerId] = useState('');
@@ -41,6 +45,15 @@ export default function NewBooking() {
   const [prmDropdownOpen, setPrmDropdownOpen] = useState(false);
 
   const [submitAttempted, setSubmitAttempted] = useState(false);
+
+  // #71 — payment: single payment or one service of the owner's voucher.
+  const balanceOwnerId = isAdmin ? selectedOwnerId : undefined;
+  const { data: pricing } = usePricing();
+  const { data: voucherBalance } = useVoucherBalance(balanceOwnerId, !isAdmin || Boolean(selectedOwnerId));
+  const servicesLeft = voucherBalance?.services_remaining ?? 0;
+  const canUseVoucher = servicesLeft > 0;
+  // Falls back to single payment if the selected owner has no voucher balance.
+  const effectivePayment: PaymentMethod = paymentMethod === 'voucher' && canUseVoucher ? 'voucher' : 'single';
 
   // Auto-select when only one PRM; invalidate manual selection if it no longer exists
   const selectedPrm = useMemo(() => {
@@ -73,6 +86,7 @@ export default function NewBooking() {
         addressId: address.id,
         lat: address.lat,
         lng: address.lng,
+        payment_method: effectivePayment,
         ...(isAdmin ? { observations: observations.trim() || null } : {}),
       });
       navigate(-1);
@@ -257,6 +271,62 @@ export default function NewBooking() {
                     placeholder={t('booking.assistTime')}
                   />
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Forma de pago (#71) */}
+          <div className="field-card bc-filled">
+            <div className="field-card__header">
+              <span className="field-card__icon">💳</span>
+              <span className="field-card__label" id="booking-payment-label">{t('booking.payment.title')}</span>
+            </div>
+            <div className="field-card__content">
+              <div className="payment-options" role="radiogroup" aria-labelledby="booking-payment-label">
+                <label className={`payment-option${effectivePayment === 'single' ? ' payment-option--selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="booking-payment"
+                    value="single"
+                    checked={effectivePayment === 'single'}
+                    onChange={() => setPaymentMethod('single')}
+                  />
+                  <span className="payment-option__text">
+                    <span className="payment-option__title">{t('booking.payment.single')}</span>
+                    <span className="payment-option__hint">
+                      {pricing?.unit_price
+                        ? t('booking.payment.singleHint', {
+                            price: formatPrice(pricing.unit_price.amount_cents, pricing.unit_price.currency),
+                          })
+                        : t('booking.payment.singleNoPrice')}
+                    </span>
+                  </span>
+                </label>
+                <label
+                  className={`payment-option${effectivePayment === 'voucher' ? ' payment-option--selected' : ''}${canUseVoucher ? '' : ' payment-option--disabled'}`}
+                >
+                  <input
+                    type="radio"
+                    name="booking-payment"
+                    value="voucher"
+                    checked={effectivePayment === 'voucher'}
+                    disabled={!canUseVoucher}
+                    onChange={() => setPaymentMethod('voucher')}
+                  />
+                  <span className="payment-option__text">
+                    <span className="payment-option__title">{t('booking.payment.voucher')}</span>
+                    <span className="payment-option__hint">
+                      {isAdmin && !selectedOwnerId
+                        ? t('booking.payment.voucherPickOwner')
+                        : canUseVoucher
+                          ? t('booking.payment.voucherHint', {
+                              count: servicesLeft,
+                              name: voucherBalance?.voucher?.name ?? '',
+                            })
+                          : t('booking.payment.voucherNone')}
+                    </span>
+                  </span>
+                </label>
               </div>
             </div>
           </div>
