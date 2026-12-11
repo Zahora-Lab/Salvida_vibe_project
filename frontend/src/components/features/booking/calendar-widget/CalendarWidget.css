@@ -42,8 +42,9 @@
   gap: 0.25rem;
 }
 
+/* One empty cell per weekday before the 1st (#95): each spacer must take exactly one column. */
 .calendar__spacer {
-  grid-column: span 3;
+  grid-column: span 1;
 }
 
 .calendar__day {
