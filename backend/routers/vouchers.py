@@ -11,6 +11,7 @@ from auth.dependencies import get_current_user
 from auth.roles import require_admin
 from db.supabase_client import get_supabase
 from models.voucher import Voucher, VoucherAssign, VoucherBalance, VoucherMovement, VoucherNote
+from services.invoices import issue_voucher_invoice_safely
 from services.vouchers import call_voucher_rpc, owner_vouchers, row_to_voucher
 
 router = APIRouter()
@@ -82,6 +83,8 @@ def assign_voucher(body: VoucherAssign, user: dict = Depends(get_current_user)):
         "p_actor_id": user["sub"],
         "p_notes": body.notes,
     })
+    # #70: the voucher purchase is invoiced when the voucher is assigned.
+    issue_voucher_invoice_safely(supabase, str(row["id"]), user["sub"])
     return row_to_voucher(row)
 
 

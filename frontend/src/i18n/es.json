@@ -65,7 +65,8 @@
     "settings": "Ajustes",
     "superadmin": "Super Admin",
     "brand": "Salvida",
-    "brandSubtitle": "Management Portal"
+    "brandSubtitle": "Management Portal",
+    "admin": "Administración"
   },
   "dashboard": {
     "title": "Gestión de Reservas",
@@ -795,6 +796,168 @@
       "cancelError": "Error al anular el bono",
       "refunded": "Servicio devuelto al bono",
       "refundError": "Error al devolver el servicio"
+    }
+  },
+  "bookingDetail": {
+    "title": "Detalle de la reserva",
+    "view": "Ver reserva",
+    "date": "Fecha",
+    "time": "Horario",
+    "address": "Dirección",
+    "owner": "Responsable",
+    "observations": "Observaciones",
+    "payment": "Pago y factura",
+    "paymentMethod": "Forma de pago",
+    "methodSingle": "Pago único",
+    "methodVoucher": "Bono",
+    "voucher": "Bono contratado",
+    "voucherService": "Servicio del bono",
+    "price": "Importe (IVA incluido)",
+    "invoice": "Factura",
+    "invoicePending": "Se emitirá cuando el servicio esté completado",
+    "voucherInvoicePending": "Pendiente de emitir"
+  },
+  "invoices": {
+    "download": "Descargar factura",
+    "downloadVoucher": "Descargar factura del bono",
+    "voucherServiceShort": "Bono · servicio {{number}}/{{total}}",
+    "voucherServiceLong": "Servicio {{number}} de {{total}}",
+    "kind": {
+      "service": "Servicio",
+      "voucher": "Bono",
+      "rectificative": "Rectificativa",
+      "substitution": "Rectificativa (sustitución)",
+      "cancellation": "Rectificativa (anulación)"
+    },
+    "status": {
+      "issued": "Emitida",
+      "rectified": "Rectificada"
+    },
+    "toast": {
+      "issued": "Factura {{number}} emitida",
+      "rectified": "Factura rectificativa {{number}} emitida",
+      "cancelled": "Factura anulada con la rectificativa {{number}}"
+    },
+    "errors": {
+      "download": "No se ha podido descargar la factura.",
+      "issue": "No se ha podido emitir la factura.",
+      "rectify": "No se ha podido rectificar la factura.",
+      "cancel": "No se ha podido anular la factura.",
+      "notFound": "Factura no encontrada.",
+      "noInvoiceYet": "Esta reserva todavía no tiene factura.",
+      "notIssued": "Esta factura ya está rectificada: corrige la última rectificativa.",
+      "notCompleted": "Solo se facturan las reservas completadas.",
+      "paidWithVoucher": "La reserva se pagó con bono: se factura el bono, no el servicio.",
+      "noPrice": "La reserva es anterior a las tarifas y no tiene precio."
+    }
+  },
+  "admin": {
+    "title": "Administración",
+    "subtitle": "Facturas y datos fiscales",
+    "tabs": {
+      "invoices": "Facturas",
+      "pending": "Pendientes",
+      "issuer": "Datos del emisor",
+      "clients": "Clientes"
+    },
+    "invoices": {
+      "title": "Facturas emitidas",
+      "description": "Las facturas emitidas no se modifican: para corregir una se emite una rectificativa que la sustituye o la anula.",
+      "search": "Buscar",
+      "searchPlaceholder": "Número, cliente o NIF",
+      "kind": "Tipo",
+      "status": "Estado",
+      "all": "Todas",
+      "from": "Desde",
+      "to": "Hasta",
+      "empty": "No hay facturas con estos filtros.",
+      "rectifies": "Rectifica a {{number}}",
+      "download": "Descargar {{number}}",
+      "rectify": "Corregir {{number}}",
+      "cancel": "Anular {{number}}",
+      "range": "{{from}}–{{to}} de {{total}}",
+      "prev": "Anterior",
+      "next": "Siguiente"
+    },
+    "rectify": {
+      "title": "Corregir factura {{number}}",
+      "original": "Factura {{number}} del {{date}} por {{total}}.",
+      "explanation": "Se emitirá una factura rectificativa con los datos corregidos y la original quedará como rectificada.",
+      "reason": "Motivo de la rectificación",
+      "reasonPlaceholder": "Ej.: NIF del cliente incorrecto",
+      "submit": "Emitir rectificativa",
+      "vatHint": "Importe total con IVA incluido ({{rate}} %).",
+      "fields": {
+        "recipient_name": "Cliente (nombre o razón social)",
+        "recipient_tax_id": "NIF / CIF",
+        "recipient_address": "Dirección fiscal",
+        "recipient_email": "Correo electrónico",
+        "concept": "Concepto",
+        "detail": "Detalle",
+        "total": "Importe total"
+      },
+      "errors": {
+        "reason": "Indica el motivo (mínimo 3 caracteres).",
+        "required": "Campo obligatorio.",
+        "noChanges": "No has cambiado ningún dato de la factura."
+      }
+    },
+    "cancelInvoice": {
+      "title": "Anular factura {{number}}",
+      "explanation": "Se emitirá una factura rectificativa por {{total}} que la anula. Esta acción no se puede deshacer.",
+      "reasonPlaceholder": "Ej.: servicio no realizado",
+      "submit": "Anular factura"
+    },
+    "pending": {
+      "title": "Pendientes de facturar",
+      "description": "Reservas de pago único completadas y bonos asignados que todavía no tienen factura. Normalmente se facturan solos; aquí aparecen los que fallaron o son anteriores a la facturación.",
+      "empty": "No hay nada pendiente de facturar.",
+      "issue": "Emitir factura"
+    },
+    "issuer": {
+      "title": "Datos del emisor",
+      "description": "Datos fiscales de Salvida que aparecen en las facturas nuevas. Las ya emitidas conservan los datos con los que se emitieron.",
+      "fields": {
+        "issuer_name": "Razón social",
+        "issuer_tax_id": "CIF",
+        "issuer_address": "Dirección",
+        "issuer_postal_code": "Código postal",
+        "issuer_city": "Localidad",
+        "issuer_province": "Provincia",
+        "issuer_phone": "Teléfono",
+        "issuer_email": "Correo electrónico",
+        "vat_rate": "IVA (%)",
+        "invoice_series": "Serie de facturas",
+        "rectificative_series": "Serie de rectificativas"
+      },
+      "hint": "La numeración es correlativa por serie y año (p. ej. F-2026-00001). Cambiar la serie solo afecta a las facturas nuevas.",
+      "saved": "Datos del emisor guardados",
+      "saveError": "No se han podido guardar los datos del emisor",
+      "errors": {
+        "vat": "Indica un porcentaje entre 0 y 99.",
+        "series": "De 1 a 5 letras mayúsculas o números.",
+        "seriesDiffer": "Debe ser distinta de la serie de facturas."
+      }
+    },
+    "clients": {
+      "title": "Datos fiscales de clientes",
+      "description": "Datos con los que se emiten las facturas de cada responsable.",
+      "owner": "Responsable",
+      "pick": "Elige un responsable para ver o editar sus datos fiscales.",
+      "suggested": "Sin datos fiscales guardados: se proponen los de su perfil",
+      "hint": "Los cambios se aplican a las facturas nuevas. Para corregir una ya emitida, usa “Corregir” en la pestaña Facturas.",
+      "saved": "Datos fiscales guardados",
+      "saveError": "No se han podido guardar los datos fiscales",
+      "fields": {
+        "legal_name": "Nombre o razón social",
+        "tax_id": "NIF / CIF",
+        "email": "Correo electrónico",
+        "address": "Dirección",
+        "postal_code": "Código postal",
+        "city": "Localidad",
+        "province": "Provincia",
+        "country": "País"
+      }
     }
   }
 }
