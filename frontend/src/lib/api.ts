@@ -115,6 +115,31 @@ export function parseApiError(error: unknown, fallback: string): string {
   return fallback;
 }
 
+/**
+ * Downloads an authenticated file (e.g. a PDF) and saves it with the name the
+ * API sends in Content-Disposition. A plain <a href> can't carry the token.
+ */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const token = useAuthStore.getState().session?.access_token;
+  const response = await fetch(`${BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => response.statusText);
+    throw new ApiError(response.status, body);
+  }
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const apiClient = {
   get:    <T>(path: string) =>
     request<T>(path),

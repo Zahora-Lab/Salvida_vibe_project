@@ -85,6 +85,13 @@ export interface Booking {
   voucher_id?: string | null;
   /** Set when an admin returned this booking's service to the voucher. */
   voucher_refunded_at?: string | null;
+  /** #70: valid invoice — the service invoice, or the voucher invoice for voucher-paid bookings. */
+  invoice_id?: string | null;
+  invoice_number?: string | null;
+  /** #70: voucher-paid bookings — which service of the voucher this one is. */
+  voucher_name?: string | null;
+  voucher_service_number?: number | null;
+  voucher_services_total?: number | null;
 }
 
 export type PaymentMethod = 'single' | 'voucher';
@@ -194,4 +201,80 @@ export interface CreateUserRequest {
   organization?: string;
   role: UserRole;
   is_demo?: boolean;
+}
+
+// ---- #70 Invoices ----
+
+export type InvoiceKind = 'service' | 'voucher' | 'rectificative';
+export type InvoiceStatus = 'issued' | 'rectified';
+
+export interface Invoice {
+  id: string;
+  invoice_number: string;
+  kind: InvoiceKind;
+  rectification_type?: 'substitution' | 'cancellation' | null;
+  status: InvoiceStatus;
+  issue_date: string;
+  owner_id?: string | null;
+  booking_id?: string | null;
+  voucher_id?: string | null;
+  rectifies_invoice_id?: string | null;
+  rectifies_invoice_number?: string | null;
+  rectification_reason?: string | null;
+  recipient_name: string;
+  recipient_tax_id: string;
+  recipient_address: string;
+  recipient_email: string;
+  concept: string;
+  detail?: string | null;
+  base_cents: number;
+  vat_rate: number;
+  vat_cents: number;
+  total_cents: number;
+  currency: string;
+}
+
+export interface InvoicePage {
+  items: Invoice[];
+  total: number;
+}
+
+export interface PendingInvoice {
+  kind: 'service' | 'voucher';
+  booking_id?: string | null;
+  voucher_id?: string | null;
+  owner_id?: string | null;
+  owner_name?: string | null;
+  description: string;
+  date: string;
+  total_cents: number;
+  currency: string;
+}
+
+export interface BillingSettings {
+  issuer_name: string;
+  issuer_tax_id: string;
+  issuer_address: string;
+  issuer_postal_code: string;
+  issuer_city: string;
+  issuer_province: string;
+  issuer_phone: string;
+  issuer_email: string;
+  vat_rate: number;
+  invoice_series: string;
+  rectificative_series: string;
+}
+
+export interface BillingProfile {
+  owner_id: string;
+  legal_name: string;
+  tax_id: string;
+  address: string;
+  postal_code: string;
+  city: string;
+  province: string;
+  country: string;
+  email: string;
+  /** False when nothing was saved yet and the values are suggestions from the profile. */
+  saved: boolean;
 }

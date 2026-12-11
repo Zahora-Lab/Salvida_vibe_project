@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   Clock, MapPin, Pencil, Trash2, CheckCircle, X, FileSignature,
-  CalendarDays, User, StickyNote, Ticket, Undo2,
+  CalendarDays, User, StickyNote, Ticket, Undo2, FileDown, Eye,
 } from 'lucide-react';
 import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { formatDateShort } from '@/utils';
@@ -22,6 +22,10 @@ export interface BookingCardProps {
   onCancel?: () => void;
   /** #71: admin returns the service of a cancelled voucher-paid booking. */
   onRefundVoucher?: () => void;
+  /** #70: open the read-only booking page. */
+  onView?: () => void;
+  /** #70: download the invoice of a single-payment booking (once issued). */
+  onDownloadInvoice?: () => void;
   isAdmin: boolean;
   showDate?: boolean;
 }
@@ -34,6 +38,8 @@ export default function BookingCard({
   onSign,
   onCancel,
   onRefundVoucher,
+  onView,
+  onDownloadInvoice,
   isAdmin,
   showDate,
 }: BookingCardProps) {
@@ -59,7 +65,12 @@ export default function BookingCard({
             <div className="booking-card__badges">
               {paidWithVoucher && (
                 <Badge tone="neutral" bordered icon={<Ticket size={12} />}>
-                  {t('vouchers.badge.paid')}
+                  {booking.voucher_service_number && booking.voucher_services_total
+                    ? t('invoices.voucherServiceShort', {
+                        number: booking.voucher_service_number,
+                        total: booking.voucher_services_total,
+                      })
+                    : t('vouchers.badge.paid')}
                 </Badge>
               )}
               {isAdmin && refundPending && (
@@ -83,12 +94,18 @@ export default function BookingCard({
             </div>
             <DropdownMenu
               items={[
+                ...(onView ? [
+                  { label: t('bookingDetail.view'), icon: <Eye size={14} />, onClick: onView },
+                ] : []),
                 ...(isAdmin && (booking.status === 'Pending' || booking.status === 'SignPending') ? [
                   { label: t('dashboard.actions.approve'), icon: <CheckCircle size={14} />, onClick: () => onStatusChange('Approved') },
                 ] : []),
                 ...(isAdmin && (booking.status === 'Pending' || booking.status === 'Approved') ? [
                   { label: t('dashboard.actions.complete'), icon: <CheckCircle size={14} />, onClick: () => onStatusChange('Completed') },
                   { label: t('dashboard.actions.cancelBooking'), icon: <X size={14} />, onClick: () => onStatusChange('Cancelled'), variant: 'danger' as const },
+                ] : []),
+                ...(!paidWithVoucher && booking.invoice_id && onDownloadInvoice ? [
+                  { label: t('invoices.download'), icon: <FileDown size={14} />, onClick: onDownloadInvoice },
                 ] : []),
                 ...(isAdmin && refundPending && onRefundVoucher ? [
                   { label: t('vouchers.actions.refund'), icon: <Undo2 size={14} />, onClick: onRefundVoucher },
@@ -98,7 +115,7 @@ export default function BookingCard({
                   { label: t('dashboard.actions.cancelBooking'), icon: <X size={14} />, onClick: onCancel, variant: 'danger' as const },
                 ] : []),
                 // Voucher-paid bookings keep their audit trail: they can be cancelled, not deleted.
-                ...(!paidWithVoucher ? [
+                ...(!paidWithVoucher && !booking.invoice_id ? [
                   { label: t('dashboard.actions.deleteBooking'), icon: <Trash2 size={14} />, onClick: onDelete, variant: 'danger' as const },
                 ] : []),
               ]}

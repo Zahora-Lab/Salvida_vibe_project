@@ -20,9 +20,11 @@ const Settings     = lazy(() => import('./pages/Settings/Settings'));
 const Notifications = lazy(() => import('./pages/Notifications/Notifications'));
 const NewBooking   = lazy(() => import('./pages/NewBooking/NewBooking'));
 const EditBooking  = lazy(() => import('./pages/EditBooking/EditBooking'));
+const BookingDetail = lazy(() => import('./pages/BookingDetail/BookingDetail'));
 const Addresses    = lazy(() => import('./pages/Addresses/Addresses'));
 const Users        = lazy(() => import('./pages/Users/Users'));
 const Pricing      = lazy(() => import('./pages/Pricing/Pricing'));
+const Admin        = lazy(() => import('./pages/Admin/Admin'));
 const SuperAdmin   = lazy(() => import('./pages/SuperAdmin/SuperAdmin'));
 
 // Legal pages — lazy loaded
@@ -51,6 +53,7 @@ export default function App() {
               <Route index element={<Navigate to="/app/bookings" replace />} />
               <Route path="bookings" element={<Dashboard />} />
               <Route path="bookings/new" element={<NewBooking />} />
+              <Route path="bookings/:id" element={<BookingDetail />} />
               <Route path="bookings/:id/edit" element={<EditBooking />} />
               <Route path="prms" element={<Prms />} />
               <Route path="prms/new" element={<NewPrm />} />
@@ -63,6 +66,7 @@ export default function App() {
                 <Route path="addresses" element={<Addresses />} />
                 <Route path="users" element={<Users />} />
                 <Route path="pricing" element={<Pricing />} />
+                <Route path="admin" element={<Admin />} />
               </Route>
 
               {/* Superadmin-only routes */}
