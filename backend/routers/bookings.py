@@ -4,10 +4,11 @@ from datetime import datetime, timezone
 from db.supabase_client import get_supabase
 from models.booking import (
     Booking, BookingCreate, BookingUpdate,
-    BookingStatusUpdate, BookingCancel, BookingSign,
+    BookingStatusUpdate, BookingCancel, BookingSign, BookingVoucherRefund,
 )
 from services.contract_pdf import generate_contract_pdf
 from services.pricing import get_current_unit_price
+from services.vouchers import call_voucher_rpc
 from auth.dependencies import get_current_user
 from auth.roles import is_admin, require_admin
 from services.notifications import send_push_to_user
@@ -57,6 +58,9 @@ def _row_to_booking(row: dict, prm_name: str = "", prm_avatar: Optional[str] = N
         signature_url=row.get("signature_url"),
         unit_price_cents=row.get("unit_price_cents"),
         currency=row.get("currency"),
+        payment_method=row.get("payment_method"),
+        voucher_id=str(row["voucher_id"]) if row.get("voucher_id") else None,
+        voucher_refunded_at=str(row["voucher_refunded_at"]) if row.get("voucher_refunded_at") else None,
     )
 
 
@@ -69,6 +73,18 @@ def _assert_booking_access(booking_id: str, user: dict, supabase) -> None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
     if row.data.get("created_by") != user["sub"]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
+
+
+def _assert_status_change_allowed(booking_id: str, new_status: Optional[str], supabase) -> None:
+    """#71: once its service went back to the voucher, a booking stays cancelled."""
+    if not new_status or new_status == "Cancelled":
+        return
+    row = supabase.table("bookings").select("voucher_refunded_at").eq("id", booking_id).limit(1).execute()
+    if row.data and row.data[0].get("voucher_refunded_at"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Service already returned to the voucher; create a new booking instead",
+        )
 
 
 def _fetch_full_booking(booking_id: str, supabase) -> Booking:
@@ -241,10 +257,29 @@ async def create_booking(body: BookingCreate, background_tasks: BackgroundTasks,
         "is_demo": inherited_is_demo,
         "unit_price_cents": unit_price.amount_cents if unit_price else None,
         "currency": unit_price.currency if unit_price else None,
+        # A voucher payment is set by consume_voucher_for_booking right after the insert.
+        "payment_method": "single" if body.payment_method == "single" else None,
     }
 
     result = supabase.table("bookings").insert(payload).execute()
-    booking = _row_to_booking(result.data[0], prm_data["name"], prm_data.get("avatar"))
+    booking_row = result.data[0]
+
+    if body.payment_method == "voucher":
+        # #71: charge one service of the owner's voucher. If there is no balance
+        # left, undo the booking so it isn't left without a payment method.
+        try:
+            call_voucher_rpc(supabase, "consume_voucher_for_booking", {
+                "p_booking_id": booking_row["id"],
+                "p_actor_id": user["sub"],
+            })
+        except Exception:
+            supabase.table("bookings").delete().eq("id", booking_row["id"]).execute()
+            raise
+        booking_row = (
+            supabase.table("bookings").select("*").eq("id", booking_row["id"]).single().execute().data
+        )
+
+    booking = _row_to_booking(booking_row, prm_data["name"], prm_data.get("avatar"))
 
     background_tasks.add_task(
         _push_booking_update,
@@ -284,6 +319,7 @@ async def update_booking(
     }
 
     raw = body.model_dump(exclude_unset=True)
+    _assert_status_change_allowed(booking_id, raw.get("status"), supabase)
     if not is_admin(user):
         # Only admins may write observations; ignore silently so existing notes survive.
         raw.pop("observations", None)
@@ -314,6 +350,7 @@ async def update_booking_status(
 ):
     supabase = get_supabase()
     require_admin(user)
+    _assert_status_change_allowed(booking_id, body.status, supabase)
     supabase.table("bookings").update({"status": body.status}).eq("id", booking_id).execute()
     booking = _fetch_full_booking(booking_id, supabase)
 
@@ -438,6 +475,14 @@ async def delete_booking(
 ):
     supabase = get_supabase()
     _assert_booking_access(booking_id, user, supabase)
+    # #71: a voucher-paid booking keeps its audit trail; it can only be cancelled
+    # (and an admin then decides whether the service goes back to the voucher).
+    row = supabase.table("bookings").select("voucher_id").eq("id", booking_id).limit(1).execute()
+    if row.data and row.data[0].get("voucher_id"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Voucher-paid bookings can't be deleted; cancel it instead",
+        )
     supabase.table("bookings").delete().eq("id", booking_id).execute()
 
 
@@ -454,4 +499,25 @@ async def cancel_booking(
         updates["service_reason_notes"] = body.reason
 
     supabase.table("bookings").update(updates).eq("id", booking_id).execute()
+    return _visible_to(_fetch_full_booking(booking_id, supabase), user)
+
+
+# ---------------------------------------------------------------------------
+# POST /api/bookings/{id}/voucher-refund  (admin)
+# #71: the admin confirms that the service of a cancelled voucher-paid booking
+# goes back to its voucher. Only once per booking.
+# ---------------------------------------------------------------------------
+@router.post("/{booking_id}/voucher-refund", response_model=Booking)
+async def refund_booking_voucher(
+    booking_id: str,
+    body: BookingVoucherRefund,
+    user: dict = Depends(get_current_user),
+):
+    require_admin(user)
+    supabase = get_supabase()
+    call_voucher_rpc(supabase, "refund_voucher_for_booking", {
+        "p_booking_id": booking_id,
+        "p_actor_id": user["sub"],
+        "p_note": body.note,
+    })
     return _visible_to(_fetch_full_booking(booking_id, supabase), user)

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
+import i18n from '../i18n';
 import { apiClient, parseApiError } from '../lib/api';
 import type { Booking } from '../types';
 
@@ -50,9 +51,14 @@ export function useCreateBooking() {
       apiClient.post<Booking>('/api/bookings', body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY });
+      // #71: a voucher payment changes the owner's balance.
+      qc.invalidateQueries({ queryKey: ['vouchers'] });
       toast.success('Reserva creada correctamente');
     },
-    onError: (error) => toast.error(parseApiError(error, 'Error al crear la reserva')),
+    onError: (error) => {
+      const detail = parseApiError(error, 'Error al crear la reserva');
+      toast.error(detail.includes('No voucher services left') ? i18n.t('vouchers.errors.noBalance') : detail);
+    },
   });
 }
 
@@ -77,7 +83,10 @@ export function useDeleteBooking() {
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY });
       toast.success('Reserva eliminada correctamente');
     },
-    onError: (error) => toast.error(parseApiError(error, 'Error al eliminar la reserva')),
+    onError: (error) => {
+      const detail = parseApiError(error, 'Error al eliminar la reserva');
+      toast.error(detail.includes("can't be deleted") ? i18n.t('vouchers.errors.cannotDelete') : detail);
+    },
   });
 }
 
@@ -103,7 +112,10 @@ export function useUpdateBookingStatus() {
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY });
       toast.success('Estado de la reserva actualizado');
     },
-    onError: (error) => toast.error(parseApiError(error, 'Error al actualizar el estado')),
+    onError: (error) => {
+      const detail = parseApiError(error, 'Error al actualizar el estado');
+      toast.error(detail.includes('already returned') ? i18n.t('vouchers.errors.refundedStaysCancelled') : detail);
+    },
   });
 }
 

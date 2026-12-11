@@ -9,6 +9,7 @@ import {
   Save,
   Share2,
   MapPin,
+  Ticket,
 } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -26,6 +27,7 @@ import { DropdownMenu } from "../../components/ui/dropdown-menu";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import UserSelector from "../../components/features/user/user-selector/UserSelector";
 import SettingsRRSS from "./SettingsRRSS";
+import SettingsVouchers from "./SettingsVouchers";
 import { usePushNotifications } from "../../hooks/usePushNotifications";
 import { supabase } from "../../lib/supabaseClient";
 import { toast } from "react-toastify";
@@ -70,6 +72,7 @@ const baseSections: Section[] = [
     icon: Languages,
     labelKey: "settings.sectionsLabels.language",
   },
+  { id: "vouchers", icon: Ticket, labelKey: "settings.sectionsLabels.vouchers" },
   {
     id: "rrss",
     icon: Share2,
@@ -86,7 +89,13 @@ export default function Settings() {
   const sections = baseSections.filter((s) => !s.adminOnly || isAdminUser);
 
   const [searchParams] = useSearchParams();
-  const [activeSection, setActiveSection] = useState("profile");
+  // ?section=vouchers opens a section directly (e.g. from a user's detail).
+  const [activeSection, setActiveSection] = useState(
+    () => {
+      const requested = searchParams.get("section");
+      return requested && sections.some((s) => s.id === requested) ? requested : "profile";
+    },
+  );
   const [selectedUserId, setSelectedUserId] = useState(
     () => searchParams.get("userId") ?? "",
   );
@@ -255,6 +264,8 @@ export default function Settings() {
           <div className="settings-panel">
             {activeSection === "rrss" ? (
               <SettingsRRSS />
+            ) : activeSection === "vouchers" ? (
+              <SettingsVouchers isAdmin={isAdminUser} initialOwnerId={selectedUserId || undefined} />
             ) : activeSection === "notifications" ? (
               <div className="settings-notifications">
                 <h3 className="settings-profile__title">

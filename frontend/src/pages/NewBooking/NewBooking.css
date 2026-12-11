@@ -428,3 +428,53 @@
   font-size: 0.75rem;
   color: var(--color-slate-400);
 }
+
+/* ── Payment method (#71) ─────────────────────────── */
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.payment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.payment-option input {
+  margin-top: 0.2rem;
+  accent-color: var(--color-primary);
+}
+
+.payment-option--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-05);
+}
+
+.payment-option--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.payment-option__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.payment-option__title {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.payment-option__hint {
+  font-size: 0.8125rem;
+  color: #64748b;
+}
