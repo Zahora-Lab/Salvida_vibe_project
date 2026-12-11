@@ -49,6 +49,11 @@ export default function Users() {
   function buildMenuItems(user: UserProfile): DropdownItem[] {
     return [
       {
+        label: t('users.menu.vouchers'),
+        onClick: () => navigate(`/app/settings?userId=${user.id}&section=vouchers`),
+        variant: 'default' as const,
+      },
+      {
         label:
           user.isActive === false
             ? t('users.menu.restore')

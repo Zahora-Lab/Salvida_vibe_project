@@ -1,0 +1,133 @@
+.settings-vouchers {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-vouchers__desc,
+.settings-vouchers__meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.settings-vouchers__subtitle {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.settings-vouchers__active,
+.settings-vouchers__assign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.settings-vouchers__assign {
+  align-items: stretch;
+}
+
+.settings-vouchers__active-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-primary);
+}
+
+.settings-vouchers__active-name {
+  font-weight: 600;
+}
+
+.settings-vouchers__balance {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.settings-vouchers__bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-primary-05);
+  overflow: hidden;
+}
+
+.settings-vouchers__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.settings-vouchers__list,
+.settings-vouchers__movements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-vouchers__item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'name badge'
+    'meta badge';
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.settings-vouchers__item > .settings-vouchers__item-name { grid-area: name; font-weight: 600; color: var(--color-text-primary); }
+.settings-vouchers__item > .settings-vouchers__meta { grid-area: meta; }
+.settings-vouchers__item > :last-child { grid-area: badge; }
+
+.settings-vouchers__item--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-05);
+}
+
+.settings-vouchers__movement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-vouchers__movement-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+}
+
+.settings-vouchers__units {
+  min-width: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.settings-vouchers__units--plus {
+  color: var(--color-primary);
+}

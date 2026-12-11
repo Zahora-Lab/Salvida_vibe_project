@@ -60,6 +60,10 @@ class BookingBase(BaseModel):
         return v
 
 class BookingCreate(BookingBase):
+    # #71: "voucher" charges one service of the owner's voucher; "single" is a
+    # one-off payment (recorded only, there is no payment gateway).
+    payment_method: Literal["single", "voucher"] = "single"
+
     @model_validator(mode="after")
     def validate_time_range(self) -> "BookingCreate":
         if self.startTime and self.endTime and self.startTime > self.endTime:
@@ -107,9 +111,27 @@ class Booking(BookingBase):
     # Price frozen when the booking was created (#69). None for older bookings.
     unit_price_cents: Optional[int] = None
     currency: Optional[str] = None
+    # #71: payment method (None for bookings before #71) and voucher link.
+    payment_method: Optional[Literal["single", "voucher"]] = None
+    voucher_id: Optional[str] = None
+    voucher_refunded_at: Optional[str] = None
 
     model_config = {"from_attributes": True}
 
 
 class BookingSign(BaseModel):
     signature_image: str  # base64-encoded PNG from canvas, no data-URI prefix
+
+
+class BookingVoucherRefund(BaseModel):
+    note: Optional[str] = None
+
+    @field_validator("note")
+    @classmethod
+    def validate_note(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = v.strip()
+        if len(v) > 500:
+            raise ValueError("note must be at most 500 characters")
+        return v or None
