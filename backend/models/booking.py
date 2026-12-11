@@ -115,6 +115,13 @@ class Booking(BookingBase):
     payment_method: Optional[Literal["single", "voucher"]] = None
     voucher_id: Optional[str] = None
     voucher_refunded_at: Optional[str] = None
+    # #70: billing info. Single payment → the service invoice; voucher payment
+    # → the voucher's invoice plus "service N of M" within the voucher.
+    invoice_id: Optional[str] = None
+    invoice_number: Optional[str] = None
+    voucher_name: Optional[str] = None
+    voucher_service_number: Optional[int] = None
+    voucher_services_total: Optional[int] = None
 
     model_config = {"from_attributes": True}
 

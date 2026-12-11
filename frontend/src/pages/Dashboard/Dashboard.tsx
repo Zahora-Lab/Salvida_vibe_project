@@ -32,6 +32,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Chip } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useRefundBookingVoucher } from '../../hooks/useVouchers';
+import { useDownloadBookingInvoice } from '../../hooks/useInvoices';
 import './Dashboard.css';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ export default function Dashboard() {
   const deleteBooking = useDeleteBooking();
   const cancelBooking = useCancelBooking();
   const refundVoucher = useRefundBookingVoucher();
+  const downloadInvoice = useDownloadBookingInvoice();
   const [refundingBooking, setRefundingBooking] = useState<Booking | null>(null);
   const updateStatus = useUpdateBookingStatus();
   const user = useAuthStore((state) => state.user);
@@ -409,6 +411,8 @@ export default function Dashboard() {
                       onSign={() => setSigningBooking(booking)}
                       onCancel={() => cancelBooking.mutate({ id: booking.id })}
                       onRefundVoucher={() => setRefundingBooking(booking)}
+                      onView={() => navigate(`/app/bookings/${booking.id}`)}
+                      onDownloadInvoice={() => downloadInvoice.mutate(booking.id)}
                       isAdmin={isAdmin}
                     />
                   ))}
@@ -491,6 +495,8 @@ export default function Dashboard() {
                     onSign={() => setSigningBooking(booking)}
                     onCancel={() => cancelBooking.mutate({ id: booking.id })}
                     onRefundVoucher={() => setRefundingBooking(booking)}
+                    onView={() => navigate(`/app/bookings/${booking.id}`)}
+                    onDownloadInvoice={() => downloadInvoice.mutate(booking.id)}
                     isAdmin={isAdmin}
                     showDate
                   />

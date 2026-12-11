@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   FlaskConical,
   Euro,
+  Landmark,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
@@ -40,6 +41,13 @@ const allNavItems = [
     icon: Euro,
     labelKey: "nav.pricing",
     path: "/app/pricing",
+    adminOnly: true,
+    superAdminOnly: false,
+  },
+  {
+    icon: Landmark,
+    labelKey: "nav.admin",
+    path: "/app/admin",
     adminOnly: true,
     superAdminOnly: false,
   },

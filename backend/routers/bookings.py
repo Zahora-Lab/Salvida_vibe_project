@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status, Depends, Query
 from typing import Optional, List
 from datetime import datetime, timezone
 from db.supabase_client import get_supabase
@@ -7,12 +7,19 @@ from models.booking import (
     BookingStatusUpdate, BookingCancel, BookingSign, BookingVoucherRefund,
 )
 from services.contract_pdf import generate_contract_pdf
+from services.invoices import (
+    booking_billing_info,
+    invoice_pdf,
+    issue_service_invoice_safely,
+    pdf_response_headers,
+)
 from services.pricing import get_current_unit_price
 from services.vouchers import call_voucher_rpc
 from auth.dependencies import get_current_user
 from auth.roles import is_admin, require_admin
 from services.notifications import send_push_to_user
 from services.email import send_review_request
+import base64
 import logging
 
 logger = logging.getLogger(__name__)
@@ -100,7 +107,8 @@ def _fetch_full_booking(booking_id: str, supabase) -> Booking:
 
     row = result.data
     prm = row.get("prms") or {}
-    return _row_to_booking(row, prm.get("name", ""), prm.get("avatar"))
+    booking = _row_to_booking(row, prm.get("name", ""), prm.get("avatar"))
+    return booking.model_copy(update=booking_billing_info(supabase, [row]).get(str(row["id"]), {}))
 
 
 def _visible_to(booking: Booking, user: dict) -> Booking:
@@ -168,11 +176,14 @@ async def list_bookings(
                 if name:
                     owner_map[p["id"]] = name
 
+    billing = booking_billing_info(supabase, rows)
     bookings = []
     for row in rows:
         prm = row.get("prms") or {}
         owner_name = owner_map.get(row.get("created_by")) if owner_map else None
-        bookings.append(_visible_to(_row_to_booking(row, prm.get("name", ""), prm.get("avatar"), owner_name), user))
+        booking = _row_to_booking(row, prm.get("name", ""), prm.get("avatar"), owner_name)
+        booking = booking.model_copy(update=billing.get(str(row["id"]), {}))
+        bookings.append(_visible_to(booking, user))
 
     return bookings
 
@@ -327,6 +338,8 @@ async def update_booking(
 
     if updates:
         supabase.table("bookings").update(updates).eq("id", booking_id).execute()
+    if updates.get("status") == "Completed":
+        issue_service_invoice_safely(supabase, booking_id, user["sub"])
 
     booking = _fetch_full_booking(booking_id, supabase)
     background_tasks.add_task(
@@ -352,6 +365,9 @@ async def update_booking_status(
     require_admin(user)
     _assert_status_change_allowed(booking_id, body.status, supabase)
     supabase.table("bookings").update({"status": body.status}).eq("id", booking_id).execute()
+    if body.status == "Completed":
+        # #70: single-payment services are invoiced when completed.
+        issue_service_invoice_safely(supabase, booking_id, user["sub"])
     booking = _fetch_full_booking(booking_id, supabase)
 
     background_tasks.add_task(
@@ -432,6 +448,17 @@ async def sign_booking(
             signature_png_b64=body.signature_image,
         )
 
+        # #70: keep the drawn signature on its own so receipts can embed it.
+        # Best effort: a failure here must not block signing the contract.
+        try:
+            supabase.storage.from_("booking-contracts").upload(
+                path=f"{booking_id}/signature.png",
+                file=base64.b64decode(body.signature_image),
+                file_options={"content-type": "image/png", "upsert": "true"},
+            )
+        except Exception as exc:
+            logger.warning("Could not store signature image for booking %s: %s", booking_id, exc)
+
         storage_path = f"{booking_id}/contract.pdf"
         supabase.storage.from_("booking-contracts").upload(
             path=storage_path,
@@ -477,6 +504,12 @@ async def delete_booking(
     _assert_booking_access(booking_id, user, supabase)
     # #71: a voucher-paid booking keeps its audit trail; it can only be cancelled
     # (and an admin then decides whether the service goes back to the voucher).
+    invoiced = supabase.table("invoices").select("id").eq("booking_id", booking_id).limit(1).execute()
+    if invoiced.data:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Invoiced bookings can't be deleted",
+        )
     row = supabase.table("bookings").select("voucher_id").eq("id", booking_id).limit(1).execute()
     if row.data and row.data[0].get("voucher_id"):
         raise HTTPException(
@@ -521,3 +554,25 @@ async def refund_booking_voucher(
         "p_note": body.note,
     })
     return _visible_to(_fetch_full_booking(booking_id, supabase), user)
+
+
+# ---------------------------------------------------------------------------
+# GET /api/bookings/{id}/invoice — #70
+# PDF of the booking's valid invoice: the service invoice for single
+# payments, the voucher's invoice for voucher payments. Owner or admin.
+# ---------------------------------------------------------------------------
+@router.get("/{booking_id}/invoice")
+async def get_booking_invoice(booking_id: str, user: dict = Depends(get_current_user)):
+    supabase = get_supabase()
+    _assert_booking_access(booking_id, user, supabase)
+    rows = (
+        supabase.table("bookings").select("id, payment_method, voucher_id")
+        .eq("id", booking_id).limit(1).execute().data
+    )
+    if not rows:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+    invoice_id = booking_billing_info(supabase, rows).get(booking_id, {}).get("invoice_id")
+    if not invoice_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No invoice for this booking yet")
+    filename, pdf, _ = invoice_pdf(supabase, invoice_id)
+    return Response(content=pdf, media_type="application/pdf", headers=pdf_response_headers(filename))
