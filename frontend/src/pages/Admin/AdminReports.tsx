@@ -161,6 +161,7 @@ export default function AdminReports() {
 
       <div className="admin__filters admin__filters--reports-people">
         <UserSelector
+          labelVariant="default"
           value={typeof filters.owner_id === 'string' ? filters.owner_id : ''}
           onChange={(id) => setFilters((prev) => ({ ...prev, owner_id: id, prm_id: '' }))}
           onClear={() => setFilters((prev) => ({ ...prev, owner_id: '', prm_id: '' }))}

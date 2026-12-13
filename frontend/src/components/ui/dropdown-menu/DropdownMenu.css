@@ -46,3 +46,7 @@
   flex-shrink: 0;
   display: flex;
 }
+
+.dropdown__trigger {
+  display: inline-flex;
+}

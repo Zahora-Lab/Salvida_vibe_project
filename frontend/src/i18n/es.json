@@ -865,8 +865,9 @@
     "invoices": {
       "title": "Facturas emitidas",
       "description": "Las facturas emitidas no se modifican: para corregir una se emite una rectificativa que la sustituye o la anula.",
-      "search": "Buscar",
-      "searchPlaceholder": "Número, cliente o NIF",
+      "client": "Cliente (responsable)",
+      "search": "Nº de factura o NIF",
+      "searchPlaceholder": "Ej.: F-2026-00001 o 34567890F",
       "kind": "Tipo",
       "status": "Estado",
       "all": "Todas",
@@ -983,7 +984,6 @@
   },
   "reports": {
     "button": "Informes",
-    "dialogTitle": "Descargar informe",
     "layout": "Tipo de informe",
     "layouts": {
       "daily": "Hoja de servicios (tareas del día)",
@@ -993,11 +993,15 @@
       "daily": "Servicios agrupados por día y ordenados por hora, con teléfonos, dirección, observaciones y casilla de «Hecho». No incluye las canceladas.",
       "detail": "Todas las reservas del periodo con pago e importe, y un resumen de servicios por usuario del servicio."
     },
-    "pageFilters_one": "Se aplica también el filtro activo de la página de reservas.",
-    "pageFilters_other": "Se aplican también los {{count}} filtros activos de la página de reservas.",
-    "countDaily_one": "{{count}} servicio en el periodo.",
-    "countDaily_other": "{{count}} servicios en el periodo.",
-    "countDetail_one": "{{count}} reserva en el periodo.",
-    "countDetail_other": "{{count}} reservas en el periodo."
+    "menu": {
+      "daily": {
+        "pdf": "Hoja de servicios (PDF)",
+        "xlsx": "Hoja de servicios (Excel)"
+      },
+      "detail": {
+        "pdf": "Report de reservas (PDF)",
+        "xlsx": "Report de reservas (Excel)"
+      }
+    }
   }
 }

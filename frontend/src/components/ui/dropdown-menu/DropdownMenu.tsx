@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoreVertical } from 'lucide-react';
-import { IconButton } from '../button';
+import { Button, IconButton } from '../button';
 import './DropdownMenu.css';
 
 export interface DropdownItem {
@@ -13,13 +13,19 @@ export interface DropdownItem {
 interface DropdownMenuProps {
   items: DropdownItem[];
   align?: 'left' | 'right';
+  /**
+   * Custom trigger instead of the "more" (⋮) icon: a labelled outline button,
+   * or an icon button with `label` as its accessible name when `iconOnly`.
+   */
+  trigger?: { label: string; icon?: React.ReactNode; iconOnly?: boolean };
 }
 
-export default function DropdownMenu({ items, align = 'right' }: DropdownMenuProps) {
+export default function DropdownMenu({ items, align = 'right', trigger }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerWrapRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -34,8 +40,9 @@ export default function DropdownMenu({ items, align = 'right' }: DropdownMenuPro
   const handleToggle = (event: React.MouseEvent) => {
     event.stopPropagation();
     setOpen((prev) => {
-      if (!prev && triggerRef.current) {
-        const rect = triggerRef.current.getBoundingClientRect();
+      const anchor = triggerRef.current ?? triggerWrapRef.current;
+      if (!prev && anchor) {
+        const rect = anchor.getBoundingClientRect();
         const style: React.CSSProperties = {
           top: rect.bottom + 4,
         };
@@ -52,14 +59,29 @@ export default function DropdownMenu({ items, align = 'right' }: DropdownMenuPro
 
   return (
     <div ref={ref} className="dropdown">
-      <IconButton
-        ref={triggerRef}
-        label="Más opciones"
-        icon={<MoreVertical size={18} />}
-        tone="primary"
-        size="xs"
-        onClick={handleToggle}
-      />
+      {trigger && !trigger.iconOnly ? (
+        <span ref={triggerWrapRef} className="dropdown__trigger">
+          <Button
+            variant="outline"
+            size="sm"
+            icon={trigger.icon}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={handleToggle}
+          >
+            {trigger.label}
+          </Button>
+        </span>
+      ) : (
+        <IconButton
+          ref={triggerRef}
+          label={trigger?.label ?? 'Más opciones'}
+          icon={trigger?.icon ?? <MoreVertical size={18} />}
+          tone="primary"
+          size={trigger ? 'sm' : 'xs'}
+          onClick={handleToggle}
+        />
+      )}
 
       {open && (
         <div
