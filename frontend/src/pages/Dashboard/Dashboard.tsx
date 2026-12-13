@@ -6,7 +6,8 @@ import type { BookingFilterValues } from '../../components/features/booking/filt
 import BookingCard from '../../components/features/booking/booking-card/BookingCard';
 import type { MultiSelectOption } from '../../components/ui/multi-select';
 import ContractModal from '../../components/features/booking/contract-modal/ContractModal';
-import { CreateButton } from '../../components/ui/button';
+import BookingReportDialog from '../../components/features/booking/report-dialog/BookingReportDialog';
+import { Button, CreateButton, IconButton } from '../../components/ui/button';
 import {
   CalendarDays,
   List,
@@ -14,6 +15,7 @@ import {
   ArrowDown,
   ChevronDown,
   SlidersHorizontal,
+  FileDown,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -79,6 +81,8 @@ export default function Dashboard() {
   const updateStatus = useUpdateBookingStatus();
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
+  // #68: report download (admins) — day sheet or full bookings report.
+  const [reportOpen, setReportOpen] = useState(false);
 
   // ── Contract signing ───────────────────────────────────────────────────────
   const [signingBooking, setSigningBooking] = useState<Booking | null>(null);
@@ -273,13 +277,31 @@ export default function Dashboard() {
       <Header
         title={t('dashboard.title')}
         subtitle={t('dashboard.subtitle')}
-        actions={<ViewToggle view={view} onChange={handleViewChange} />}
+        actions={
+          <div className="dashboard__header-actions">
+            {isAdmin && (
+              <Button variant="outline" size="sm" icon={<FileDown size={16} />} onClick={() => setReportOpen(true)}>
+                {t('reports.button')}
+              </Button>
+            )}
+            <ViewToggle view={view} onChange={handleViewChange} />
+          </div>
+        }
       />
 
       <div className="dashboard__body">
         {/* ── Mobile-only: view toggle + new booking ── */}
         <div className="dashboard__mobile-toolbar">
           <ViewToggle view={view} onChange={handleViewChange} />
+          {isAdmin && (
+            <span className="dashboard__mobile-report">
+              <IconButton
+                label={t('reports.button')}
+                icon={<FileDown size={18} />}
+                onClick={() => setReportOpen(true)}
+              />
+            </span>
+          )}
           <CreateButton
             display="icon"
             to="/app/bookings/new"
@@ -529,6 +551,21 @@ export default function Dashboard() {
           booking={signingBooking}
           onClose={() => setSigningBooking(null)}
           onSigned={() => setSigningBooking(null)}
+        />
+      )}
+      {isAdmin && (
+        <BookingReportDialog
+          open={reportOpen}
+          onClose={() => setReportOpen(false)}
+          dateFrom={view === 'calendar' ? dateStr : filters.dateFrom || formatDateISO(new Date())}
+          dateTo={
+            view === 'calendar'
+              ? dateStr
+              : filters.dateTo || filters.dateFrom || formatDateISO(new Date())
+          }
+          statuses={filters.statuses as Booking['status'][]}
+          ownerIds={filters.ownerIds}
+          prmIds={filters.prmIds}
         />
       )}
     </div>

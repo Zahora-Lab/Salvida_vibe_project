@@ -6,15 +6,16 @@ import AdminInvoices from './AdminInvoices';
 import AdminPending from './AdminPending';
 import AdminIssuer from './AdminIssuer';
 import AdminClients from './AdminClients';
+import AdminReports from './AdminReports';
 import './Admin.css';
 
-const TABS = ['invoices', 'pending', 'issuer', 'clients'] as const;
+const TABS = ['invoices', 'pending', 'issuer', 'clients', 'reports'] as const;
 type AdminTab = (typeof TABS)[number];
 
 /**
  * #70 — Administración (admin and superadmin only): invoices (search,
- * download, rectify, cancel), pending invoices, issuer data and the fiscal
- * data of each client.
+ * download, rectify, cancel), pending invoices, issuer data, the fiscal
+ * data of each client and the bookings report (#68).
  */
 export default function Admin() {
   const { t } = useTranslation();
@@ -36,6 +37,7 @@ export default function Admin() {
         {tab === 'pending' && <AdminPending />}
         {tab === 'issuer' && <AdminIssuer />}
         {tab === 'clients' && <AdminClients />}
+        {tab === 'reports' && <AdminReports />}
       </div>
     </div>
   );

@@ -1,0 +1,38 @@
+.report-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-dialog__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .report-dialog__dates {
+    grid-template-columns: 1fr;
+  }
+}
+
+.report-dialog__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.report-dialog__count {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.report-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}

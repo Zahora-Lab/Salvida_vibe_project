@@ -854,12 +854,13 @@
   },
   "admin": {
     "title": "Administración",
-    "subtitle": "Facturas y datos fiscales",
+    "subtitle": "Facturas, datos fiscales e informes",
     "tabs": {
       "invoices": "Facturas",
       "pending": "Pendientes",
       "issuer": "Datos del emisor",
-      "clients": "Clientes"
+      "clients": "Clientes",
+      "reports": "Informes"
     },
     "invoices": {
       "title": "Facturas emitidas",
@@ -959,6 +960,44 @@
         "province": "Provincia",
         "country": "País"
       }
+    },
+    "reports": {
+      "title": "Informes de reservas",
+      "description": "Descarga la hoja de servicios para las tareas diarias o el report completo de reservas, en Excel o PDF. Por defecto, el mes actual. También puedes sacarlos desde la página de Reservas.",
+      "owner": "Responsable",
+      "serviceUser": "Usuario del servicio",
+      "invalidRange": "La fecha final es anterior a la inicial.",
+      "downloadExcel": "Descargar Excel",
+      "downloadPdf": "Descargar PDF",
+      "downloadError": "No se ha podido descargar el report.",
+      "empty": "No hay reservas con estos filtros.",
+      "summary": "{{total}} reservas: {{completed}} completadas, {{open}} por realizar y {{cancelled}} canceladas. Pago único completado: {{amount}}.",
+      "perUser": "Servicios por usuario del servicio",
+      "cols": {
+        "total": "Reservas",
+        "completed": "Completadas",
+        "open": "Por realizar",
+        "cancelled": "Canceladas"
+      }
     }
+  },
+  "reports": {
+    "button": "Informes",
+    "dialogTitle": "Descargar informe",
+    "layout": "Tipo de informe",
+    "layouts": {
+      "daily": "Hoja de servicios (tareas del día)",
+      "detail": "Report de reservas"
+    },
+    "layoutHints": {
+      "daily": "Servicios agrupados por día y ordenados por hora, con teléfonos, dirección, observaciones y casilla de «Hecho». No incluye las canceladas.",
+      "detail": "Todas las reservas del periodo con pago e importe, y un resumen de servicios por usuario del servicio."
+    },
+    "pageFilters_one": "Se aplica también el filtro activo de la página de reservas.",
+    "pageFilters_other": "Se aplican también los {{count}} filtros activos de la página de reservas.",
+    "countDaily_one": "{{count}} servicio en el periodo.",
+    "countDaily_other": "{{count}} servicios en el periodo.",
+    "countDetail_one": "{{count}} reserva en el periodo.",
+    "countDetail_other": "{{count}} reservas en el periodo."
   }
 }

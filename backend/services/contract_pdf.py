@@ -8,6 +8,8 @@ from datetime import datetime
 
 from fpdf import FPDF
 
+from services.branding import pdf_logo
+
 logger = logging.getLogger(__name__)
 
 _MONTHS_ES = [
@@ -50,6 +52,10 @@ def generate_contract_pdf(
     pdf = FPDF()
     pdf.set_margins(left=20, top=20, right=20)
     pdf.add_page()
+
+    # Logo
+    logo_h = pdf_logo(pdf, x=pdf.l_margin, y=pdf.get_y(), w=38)
+    pdf.set_y(pdf.get_y() + logo_h + 4)
 
     # Title
     pdf.set_font("Helvetica", style="B", size=16)

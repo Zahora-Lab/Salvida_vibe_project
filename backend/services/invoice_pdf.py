@@ -16,9 +16,11 @@ from typing import Optional
 
 from fpdf import FPDF
 
+from services.branding import BRAND_RGB, pdf_logo
+
 logger = logging.getLogger(__name__)
 
-_BRAND = (107, 70, 145)      # #6b4691, Salvida purple
+_BRAND = BRAND_RGB           # logo purple (services/branding.py)
 _TEXT = (31, 41, 55)         # slate-800
 _MUTED = (100, 116, 139)     # slate-500
 _LINE = (226, 232, 240)      # slate-200
@@ -164,12 +166,12 @@ def generate_invoice_pdf(doc: InvoiceDoc) -> bytes:
 
     # ── Brand + title ─────────────────────────────────────────────────────
     top = pdf.get_y()
-    pdf.set_font("Helvetica", style="B", size=22)
-    pdf.set_text_color(*_BRAND)
-    pdf.cell(85, 10, "SALVIDA", new_x="LMARGIN", new_y="NEXT")
+    logo_h = pdf_logo(pdf, x=pdf.l_margin, y=top, w=40)
+    pdf.set_y(top + logo_h + 1)
     pdf.set_font("Helvetica", size=9)
     pdf.set_text_color(*_MUTED)
     pdf.cell(85, 5, _t("Movilidad con dignidad"), new_x="LMARGIN", new_y="NEXT")
+    brand_bottom = pdf.get_y()
 
     pdf.set_xy(105, top)
     pdf.set_fill_color(*_SOFT)
@@ -186,7 +188,7 @@ def generate_invoice_pdf(doc: InvoiceDoc) -> bytes:
              new_x="LMARGIN", new_y="NEXT")
 
     # ── Issuer / recipient ────────────────────────────────────────────────
-    y = max(pdf.get_y(), top + 22) + 6
+    y = max(pdf.get_y(), brand_bottom) + 6
     bottom_issuer = _party(pdf, 20, y, "Emisor", [
         doc.issuer_name, f"NIF: {doc.issuer_tax_id}", doc.issuer_address,
         f"Tel. {doc.issuer_phone}" if doc.issuer_phone else "", doc.issuer_email,
