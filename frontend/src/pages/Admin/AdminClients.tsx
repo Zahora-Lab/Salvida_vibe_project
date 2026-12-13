@@ -83,6 +83,7 @@ export default function AdminClients() {
       <p className="admin__desc">{t('admin.clients.description')}</p>
 
       <UserSelector
+        labelVariant="default"
         value={ownerId}
         onChange={(id) => setOwnerId(id)}
         onClear={() => setOwnerId('')}

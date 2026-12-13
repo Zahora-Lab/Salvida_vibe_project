@@ -12,6 +12,27 @@ import { useAuthStore } from "./store/useAuthStore";
 import "./i18n/index";
 import "./index.css";
 
+// #113: a page opened before a deploy may ask for a lazy chunk that no longer
+// exists (its hash changed). Reload once to pick up the new version.
+window.addEventListener("vite:preloadError", (event) => {
+  const key = "salvida:chunk-reload";
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    /* storage unavailable: reload anyway */
+  }
+  event.preventDefault();
+  window.location.reload();
+});
+window.addEventListener("load", () => {
+  try {
+    sessionStorage.removeItem("salvida:chunk-reload");
+  } catch {
+    /* ignore */
+  }
+});
+
 // #101: start waking the backend up before anything else needs it.
 warmUpBackend();
 

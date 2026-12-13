@@ -12,6 +12,11 @@ interface UserSelectorProps {
   onClear?: () => void;
   label?: string;
   placeholder?: string;
+  /**
+   * Label style, as FormField's `variant`: "eyebrow" (small uppercase, the
+   * default — used in Settings) or "default" (like the other form labels).
+   */
+  labelVariant?: 'eyebrow' | 'default';
 }
 
 function UserOption({ option }: { option: AutocompleteOption }) {
@@ -31,6 +36,7 @@ export default function UserSelector({
   onClear,
   label,
   placeholder,
+  labelVariant = 'eyebrow',
 }: UserSelectorProps) {
   const { t } = useTranslation();
   const { data: users = [] } = useUsers(true);
@@ -52,7 +58,7 @@ export default function UserSelector({
     if (matchedUser) onChange(id, matchedUser);
   };
 
-  return (
+  const selector = (
     <Autocomplete
       classNamePrefix="settings-user-selector"
       options={options}
@@ -64,4 +70,5 @@ export default function UserSelector({
       renderOption={(option) => <UserOption option={option} />}
     />
   );
+  return labelVariant === 'default' ? <div className="user-selector--default-label">{selector}</div> : selector;
 }

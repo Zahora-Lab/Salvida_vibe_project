@@ -51,7 +51,9 @@ export default function DateInput({
         disabled={disabled}
         className={`date-input${size === 'sm' ? ' date-input--sm' : ''} ${className ?? ''}`}
         style={{ width: '100%' }}
-        getPopupContainer={() => document.body}
+        // Inside a native <dialog> (Modal) the calendar must live in the dialog:
+        // the dialog is in the browser's top layer and covers anything in <body>.
+        getPopupContainer={(trigger) => trigger?.closest('dialog') ?? document.body}
       />
     </ConfigProvider>
   );
