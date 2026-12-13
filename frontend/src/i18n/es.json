@@ -644,6 +644,7 @@
       "users": "Personas Asistidas",
       "points": "Puntos de Asistencia",
       "loading": "Cargando estadísticas",
+      "slow": "Conectando con el servidor, puede tardar unos segundos…",
       "unavailable": "Servicio no disponible en este momento.",
       "retry": "Reintentar"
     },
