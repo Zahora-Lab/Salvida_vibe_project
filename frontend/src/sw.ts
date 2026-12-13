@@ -4,6 +4,17 @@ import { NavigationRoute, registerRoute } from 'workbox-routing'
 
 declare const self: ServiceWorkerGlobalScope
 
+// #113: registerType 'autoUpdate' with injectManifest needs the service worker
+// itself to take over: activate the new version right away and control the
+// open pages, instead of waiting until every tab/installed app is closed
+// (which kept serving the old precached bundle after each deploy).
+self.addEventListener('install', () => {
+  void self.skipWaiting()
+})
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 

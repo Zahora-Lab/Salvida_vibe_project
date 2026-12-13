@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Ban, FileDown, FilePen, FileText } from 'lucide-react';
+import UserSelector from '../../components/features/user/user-selector/UserSelector';
 import { Button, IconButton } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
@@ -44,6 +45,7 @@ function useDebounced<T>(value: T, ms = 300): T {
 export default function AdminInvoices() {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
+  const [ownerId, setOwnerId] = useState('');
   const [kind, setKind] = useState<InvoiceKind | ''>('');
   const [status, setStatus] = useState<InvoiceStatus | ''>('');
   const [dateFrom, setDateFrom] = useState('');
@@ -63,6 +65,7 @@ export default function AdminInvoices() {
 
   const filters: InvoiceFilters = {
     q: search,
+    owner_id: ownerId || undefined,
     kind,
     status,
     date_from: dateFrom,
@@ -85,7 +88,15 @@ export default function AdminInvoices() {
       </h2>
       <p className="admin__desc">{t('admin.invoices.description')}</p>
 
-      <div className="admin__filters">
+      {/* #113: two searches — the client (with suggestions as you type) and the invoice */}
+      <div className="admin__filters admin__filters--search">
+        <UserSelector
+          labelVariant="default"
+          value={ownerId}
+          onChange={(id) => filterSetter(setOwnerId)(id)}
+          onClear={() => filterSetter(setOwnerId)('')}
+          label={t('admin.invoices.client')}
+        />
         <FormField label={t('admin.invoices.search')} htmlFor="invoice-search">
           {(control) => (
             <Input
@@ -98,6 +109,9 @@ export default function AdminInvoices() {
             />
           )}
         </FormField>
+      </div>
+
+      <div className="admin__filters admin__filters--invoices">
         <FormField label={t('admin.invoices.kind')} htmlFor="invoice-kind">
           {(control) => (
             <Select {...control} value={kind} onChange={(e) => filterSetter(setKind)(e.target.value as InvoiceKind | '')}>

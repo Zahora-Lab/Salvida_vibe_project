@@ -40,7 +40,8 @@ export default function TimeInput({
         className={`time-input ${className ?? ''}`}
         style={{ width: '100%' }}
         needConfirm={false}
-        getPopupContainer={() => document.body}
+        // Inside a native <dialog> (Modal) the dropdown must live in the dialog (top layer).
+        getPopupContainer={(trigger) => trigger?.closest('dialog') ?? document.body}
       />
     </ConfigProvider>
   );

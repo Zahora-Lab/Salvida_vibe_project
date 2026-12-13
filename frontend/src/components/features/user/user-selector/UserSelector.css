@@ -16,22 +16,41 @@
   position: relative;
 }
 
+/* #113: same look as the app's default field (Input "outlined", size lg). */
 .settings-user-selector__input {
   width: 100%;
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
-  border: none;
-  background-color: var(--color-slate-50);
-  font-weight: 500;
-  font-size: 0.875rem;
-  color: var(--color-slate-900);
+  border: 1.5px solid var(--input-border-color, var(--color-slate-200));
+  background: var(--input-bg, white);
+  font-family: var(--input-font-family, inherit);
+  font-size: 0.9375rem;
+  color: var(--input-text-color, var(--color-slate-900));
   outline: none;
-  transition: box-shadow 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   box-sizing: border-box;
 }
 
+.settings-user-selector__input::placeholder {
+  color: var(--input-placeholder-color, var(--color-slate-400));
+}
+
 .settings-user-selector__input:focus {
-  box-shadow: 0 0 0 2px var(--color-primary);
+  border-color: var(--input-focus-color, var(--color-primary));
+  box-shadow: 0 0 0 3px var(--input-focus-ring, var(--color-primary-10));
+}
+
+/* Label like FormField's default label (the uppercase one is the "eyebrow" style). */
+.user-selector--default-label .settings-user-selector {
+  gap: 0.375rem;
+}
+
+.user-selector--default-label .settings-user-selector__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--field-label-color, var(--color-slate-700));
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .settings-user-selector__input--selected {

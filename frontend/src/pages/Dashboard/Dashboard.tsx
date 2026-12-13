@@ -6,8 +6,8 @@ import type { BookingFilterValues } from '../../components/features/booking/filt
 import BookingCard from '../../components/features/booking/booking-card/BookingCard';
 import type { MultiSelectOption } from '../../components/ui/multi-select';
 import ContractModal from '../../components/features/booking/contract-modal/ContractModal';
-import BookingReportDialog from '../../components/features/booking/report-dialog/BookingReportDialog';
-import { Button, CreateButton, IconButton } from '../../components/ui/button';
+import { CreateButton } from '../../components/ui/button';
+import { DropdownMenu, type DropdownItem } from '@/components/ui/dropdown-menu';
 import {
   CalendarDays,
   List,
@@ -16,6 +16,8 @@ import {
   ChevronDown,
   SlidersHorizontal,
   FileDown,
+  FileSpreadsheet,
+  FileText,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +37,7 @@ import { Chip } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useRefundBookingVoucher } from '../../hooks/useVouchers';
 import { useDownloadBookingInvoice } from '../../hooks/useInvoices';
+import { useDownloadBookingReport, type ReportFormat, type ReportLayout } from '../../hooks/useReports';
 import './Dashboard.css';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -81,8 +84,6 @@ export default function Dashboard() {
   const updateStatus = useUpdateBookingStatus();
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
-  // #68: report download (admins) — day sheet or full bookings report.
-  const [reportOpen, setReportOpen] = useState(false);
 
   // ── Contract signing ───────────────────────────────────────────────────────
   const [signingBooking, setSigningBooking] = useState<Booking | null>(null);
@@ -271,6 +272,30 @@ export default function Dashboard() {
     [t],
   );
 
+  // ── Reports (#68): built from the page filters, no extra form ───────────────
+  // Calendar view: the selected day. List view: the list's date range (none = all).
+  const downloadReport = useDownloadBookingReport();
+  function reportFilters() {
+    return {
+      date_from: view === 'calendar' ? dateStr : filters.dateFrom || undefined,
+      date_to: view === 'calendar' ? dateStr : filters.dateTo || undefined,
+      status: filters.statuses as Booking['status'][],
+      owner_id: filters.ownerIds,
+      prm_id: filters.prmIds,
+    };
+  }
+  const reportItem = (layout: ReportLayout, format: ReportFormat): DropdownItem => ({
+    label: t(`reports.menu.${layout}.${format}`),
+    icon: format === 'pdf' ? <FileText size={14} /> : <FileSpreadsheet size={14} />,
+    onClick: () => downloadReport.mutate({ filters: reportFilters(), format, layout }),
+  });
+  const reportItems: DropdownItem[] = [
+    reportItem('daily', 'pdf'),
+    reportItem('daily', 'xlsx'),
+    reportItem('detail', 'pdf'),
+    reportItem('detail', 'xlsx'),
+  ];
+
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div className="dashboard">
@@ -280,9 +305,10 @@ export default function Dashboard() {
         actions={
           <div className="dashboard__header-actions">
             {isAdmin && (
-              <Button variant="outline" size="sm" icon={<FileDown size={16} />} onClick={() => setReportOpen(true)}>
-                {t('reports.button')}
-              </Button>
+              <DropdownMenu
+                trigger={{ label: t('reports.button'), icon: <FileDown size={16} /> }}
+                items={reportItems}
+              />
             )}
             <ViewToggle view={view} onChange={handleViewChange} />
           </div>
@@ -295,10 +321,9 @@ export default function Dashboard() {
           <ViewToggle view={view} onChange={handleViewChange} />
           {isAdmin && (
             <span className="dashboard__mobile-report">
-              <IconButton
-                label={t('reports.button')}
-                icon={<FileDown size={18} />}
-                onClick={() => setReportOpen(true)}
+              <DropdownMenu
+                trigger={{ label: t('reports.button'), icon: <FileDown size={18} />, iconOnly: true }}
+                items={reportItems}
               />
             </span>
           )}
@@ -551,21 +576,6 @@ export default function Dashboard() {
           booking={signingBooking}
           onClose={() => setSigningBooking(null)}
           onSigned={() => setSigningBooking(null)}
-        />
-      )}
-      {isAdmin && (
-        <BookingReportDialog
-          open={reportOpen}
-          onClose={() => setReportOpen(false)}
-          dateFrom={view === 'calendar' ? dateStr : filters.dateFrom || formatDateISO(new Date())}
-          dateTo={
-            view === 'calendar'
-              ? dateStr
-              : filters.dateTo || filters.dateFrom || formatDateISO(new Date())
-          }
-          statuses={filters.statuses as Booking['status'][]}
-          ownerIds={filters.ownerIds}
-          prmIds={filters.prmIds}
         />
       )}
     </div>
