@@ -14,11 +14,14 @@ let warmUpSent = false;
  * #101 — Wakes the backend up as soon as the app loads, without waiting for
  * the answer: if Render spun it down, it boots while the user reads the
  * landing or types their password. Sent once per page load.
+ *
+ * #116: calls /api/warmup, not /health — ad blockers (Brave Shields) block
+ * third-party requests to /health as if it were telemetry.
  */
 export function warmUpBackend(): void {
   if (warmUpSent) return;
   warmUpSent = true;
-  fetch(`${BASE_URL}/health`, { cache: 'no-store' }).catch(() => {
+  fetch(`${BASE_URL}/api/warmup`, { cache: 'no-store' }).catch(() => {
     /* best effort */
   });
 }

@@ -73,3 +73,11 @@ app.include_router(reviews.router,      prefix="/api/reviews",      tags=["landi
 @app.get("/health", tags=["health"])
 def health_check():
     return {"status": "ok", "service": "salvida-api"}
+
+
+# #116: same as /health, for the app's warm-up call. Ad blockers (e.g. Brave
+# Shields) block third-party requests to paths that look like telemetry such
+# as /health; /health stays for external monitors (cron-job.org).
+@app.get("/api/warmup", tags=["health"])
+def warmup():
+    return {"status": "ok"}
