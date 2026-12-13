@@ -101,6 +101,14 @@
   gap: 1rem;
 }
 
+/* ── Header actions (#68: report button + view toggle) ───────────────────── */
+
+.dashboard__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 /* ── Mobile toolbar ──────────────────────────────────────────────────────── */
 
 .dashboard__mobile-toolbar {
@@ -233,6 +241,11 @@
     align-items: center;
     gap: 0.75rem;
     padding-bottom: 0.5rem;
+  }
+
+  /* #68: report button sits next to the "+" button */
+  .dashboard__mobile-report {
+    margin-left: auto;
   }
 
   /* Row 2: date selector (left, grows) + filters toggle (right) */
