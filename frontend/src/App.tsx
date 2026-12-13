@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppLoader } from './components/ui/app-loader';
 import ProtectedRoute from './components/guards/protected-route/ProtectedRoute';
 import RoleGuard from './components/guards/role-guard/RoleGuard';
+import GuestRoute from './components/guards/guest-route/GuestRoute';
 import InstallPrompt from './components/features/app/install-prompt/InstallPrompt';
 
 // Public pages — loaded eagerly (small, needed immediately)
@@ -40,8 +41,8 @@ export default function App() {
       <Suspense fallback={<AppLoader />}>
         <Routes>
           {/* Public routes */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<GuestRoute><LandingPage /></GuestRoute>} />
+          <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route path="/privacidad"    element={<PrivacyPolicy />} />
           <Route path="/terminos"      element={<Terms />} />
           <Route path="/contacto"      element={<Contact />} />

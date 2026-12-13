@@ -6,10 +6,14 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import App from "./App.tsx";
 import { queryClient } from "./lib/queryClient";
+import { warmUpBackend } from "./lib/api";
 import { supabase } from "./lib/supabaseClient";
 import { useAuthStore } from "./store/useAuthStore";
 import "./i18n/index";
 import "./index.css";
+
+// #101: start waking the backend up before anything else needs it.
+warmUpBackend();
 
 // Hydrate session from localStorage on page load, then mark auth as initialized.
 // This prevents ProtectedRoute from redirecting to /login before the session is known.
