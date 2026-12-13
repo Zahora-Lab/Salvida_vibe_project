@@ -271,25 +271,6 @@
   background: var(--lp-surface-container-highest);
 }
 
-/* Auth CTAs are disabled while the home KPIs are loading (#72) */
-.lp-nav__cta:disabled,
-.lp-hero__btn-primary:disabled,
-.lp-hero__btn-secondary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.lp-nav__cta:disabled:hover,
-.lp-hero__btn-primary:disabled:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-.lp-hero__btn-secondary:disabled:hover {
-  background: var(--lp-surface-container-high);
-}
-
 /* ============================================================
    STATS
    ============================================================ */
@@ -320,6 +301,14 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
+}
+
+.lp-stats__slow {
+  max-width: 72rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--lp-on-surface-variant);
 }
 
 .lp-stats__error-text {

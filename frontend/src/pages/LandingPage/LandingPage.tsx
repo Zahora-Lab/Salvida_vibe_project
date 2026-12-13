@@ -308,8 +308,9 @@ export default function LandingPage() {
     return () => ac.abort();
   }, []);
 
-  // Fetch global KPIs — the stat counters and auth CTAs wait for it. The CTAs
-  // are only enabled once the backend has answered; on failure the user can retry.
+  // Fetch global KPIs — only the stat counters wait for it (#101: the auth CTAs
+  // no longer do, so a sleeping backend doesn't keep users out of the login).
+  // On failure the user can retry.
   useEffect(() => {
     const ac = new AbortController();
     fetchWithRetry(`${BASE_URL}/globalKpis`, {}, ac.signal)
@@ -330,7 +331,17 @@ export default function LandingPage() {
   }
 
   const kpisLoading = kpisStatus === "loading";
-  const ctasDisabled = kpisStatus !== "ready";
+
+  // #101: if the backend is waking up, tell the user after a few seconds.
+  const [kpisSlow, setKpisSlow] = useState(false);
+  useEffect(() => {
+    if (!kpisLoading) return;
+    const timer = setTimeout(() => setKpisSlow(true), 5000);
+    return () => {
+      clearTimeout(timer);
+      setKpisSlow(false);
+    };
+  }, [kpisLoading]);
 
   function handleNavClick(id: string) {
     setActiveSection(id);
@@ -442,8 +453,6 @@ export default function LandingPage() {
           <button
             className="lp-nav__cta"
             onClick={() => navigate("/login")}
-            disabled={ctasDisabled}
-            aria-busy={kpisLoading}
           >
             {t("landing.nav.login")}
           </button>
@@ -467,16 +476,12 @@ export default function LandingPage() {
             <button
               className="lp-hero__btn-primary"
               onClick={() => navigate("/login")}
-              disabled={ctasDisabled}
-              aria-busy={kpisLoading}
             >
               {t("landing.hero.loginBtn")}
             </button>
             <button
               className="lp-hero__btn-secondary"
               onClick={() => navigate("/login?register=true")}
-              disabled={ctasDisabled}
-              aria-busy={kpisLoading}
             >
               {t("landing.hero.registerBtn")}
             </button>
@@ -485,6 +490,11 @@ export default function LandingPage() {
 
         {/* ── Stats ── */}
         <section className="lp-stats" id="servicios">
+          {kpisLoading && kpisSlow && (
+            <p className="lp-stats__slow" role="status">
+              {t("landing.stats.slow")}
+            </p>
+          )}
           {kpisStatus === "error" && (
             <div className="lp-stats__error" role="alert">
               <p className="lp-stats__error-text">

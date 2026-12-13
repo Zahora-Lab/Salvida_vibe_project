@@ -2,9 +2,26 @@ import { useAuthStore } from '../store/useAuthStore';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
-const RETRY_DELAYS = [500, 1200, 2000];
+// #101: the backend (Render Free plan) can take about a minute to wake up, so
+// the retries cover ~70 s before giving up (6 attempts of up to 10 s each).
+const RETRY_DELAYS = [500, 1200, 2000, 3000, 5000];
 
 const ATTEMPT_TIMEOUT_MS = 10_000;
+
+let warmUpSent = false;
+
+/**
+ * #101 — Wakes the backend up as soon as the app loads, without waiting for
+ * the answer: if Render spun it down, it boots while the user reads the
+ * landing or types their password. Sent once per page load.
+ */
+export function warmUpBackend(): void {
+  if (warmUpSent) return;
+  warmUpSent = true;
+  fetch(`${BASE_URL}/health`, { cache: 'no-store' }).catch(() => {
+    /* best effort */
+  });
+}
 
 /** Single fetch attempt with its own timeout, also cut by the external signal. */
 async function fetchWithTimeout(
