@@ -61,37 +61,38 @@ export default function BookingCard({
       <div className="booking-card__info">
         <div className="booking-card__top">
           <div className="booking-card__name">{booking.prmName}</div>
-          <div className="booking-card__right">
-            <div className="booking-card__badges">
-              {paidWithVoucher && (
-                <Badge tone="neutral" bordered icon={<Ticket size={12} />}>
-                  {booking.voucher_service_number && booking.voucher_services_total
-                    ? t('invoices.voucherServiceShort', {
-                        number: booking.voucher_service_number,
-                        total: booking.voucher_services_total,
-                      })
-                    : t('vouchers.badge.paid')}
-                </Badge>
-              )}
-              {isAdmin && refundPending && (
-                <Badge tone="warning">{t('vouchers.badge.refundPending')}</Badge>
-              )}
-              {booking.created_by_admin && (
-                <Badge tone="primary" bordered>{t('dashboard.createdByAdmin')}</Badge>
-              )}
-              <Badge tone={STATUS_TONE[booking.status]}>
-                {t(`bookingStatuses.${booking.status}`)}
+          {/* #82: on mobile the badges wrap to their own row under the name (see CSS). */}
+          <div className="booking-card__badges">
+            {paidWithVoucher && (
+              <Badge tone="neutral" bordered icon={<Ticket size={12} />}>
+                {booking.voucher_service_number && booking.voucher_services_total
+                  ? t('invoices.voucherServiceShort', {
+                      number: booking.voucher_service_number,
+                      total: booking.voucher_services_total,
+                    })
+                  : t('vouchers.badge.paid')}
               </Badge>
-              {booking.status === 'SignPending' && (
-                <Button
-                  size="xs"
-                  icon={<FileSignature size={14} />}
-                  onClick={(event) => { event.stopPropagation(); onSign(); }}
-                >
-                  {t('contract.signButton')}
-                </Button>
-              )}
-            </div>
+            )}
+            {isAdmin && refundPending && (
+              <Badge tone="warning">{t('vouchers.badge.refundPending')}</Badge>
+            )}
+            {booking.created_by_admin && (
+              <Badge tone="primary" bordered>{t('dashboard.createdByAdmin')}</Badge>
+            )}
+            <Badge tone={STATUS_TONE[booking.status]}>
+              {t(`bookingStatuses.${booking.status}`)}
+            </Badge>
+            {booking.status === 'SignPending' && (
+              <Button
+                size="xs"
+                icon={<FileSignature size={14} />}
+                onClick={(event) => { event.stopPropagation(); onSign(); }}
+              >
+                {t('contract.signButton')}
+              </Button>
+            )}
+          </div>
+          <div className="booking-card__menu">
             <DropdownMenu
               items={[
                 ...(onView ? [
