@@ -1,7 +1,13 @@
 import { useAuthStore } from '../store/useAuthStore';
 import { useBackendStore } from '../store/useBackendStore';
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+/**
+ * #117: the API is served from the app's own domain. In production Vercel
+ * proxies /api, /globalKpis and /health to Render (see vercel.json); in
+ * development Vite proxies them to localhost:8000 (see vite.config.ts). So
+ * the default is a relative URL. VITE_API_URL can still point somewhere else.
+ */
+export const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
 // #101: the backend (Render Free plan) can take about a minute to wake up, so
 // the retries cover ~70 s before giving up (6 attempts of up to 10 s each).

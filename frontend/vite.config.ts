@@ -56,6 +56,12 @@ export default defineConfig({
   },
   server: {
     hmr: process.env.DISABLE_HMR !== 'true',
+    // #117: same-origin API in development too (production: vercel.json rewrites).
+    proxy: {
+      '/api': 'http://localhost:8000',
+      '/globalKpis': 'http://localhost:8000',
+      '/health': 'http://localhost:8000',
+    },
   },
   build: {
     rollupOptions: {

@@ -18,8 +18,13 @@ self.addEventListener('activate', (event) => {
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 
-// SPA fallback: any navigation request gets index.html from precache
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')))
+// SPA fallback: any navigation request gets index.html from precache,
+// except the API paths proxied to the backend (#117), e.g. opening a PDF.
+registerRoute(
+  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
+    denylist: [/^\/api(\/|$)/, /^\/globalKpis$/, /^\/health$/],
+  }),
+)
 
 self.addEventListener('push', (event) => {
   let payload: { title: string; body: string } = { title: 'Salvida', body: '' }
