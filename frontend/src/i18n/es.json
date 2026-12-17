@@ -540,7 +540,13 @@
     "goToLogin": "Ir a iniciar sesión",
     "backToHome": "Volver al inicio",
     "alreadyHaveAccount": "¿Ya tienes cuenta?",
-    "noAccount": "¿No tienes cuenta?"
+    "noAccount": "¿No tienes cuenta?",
+    "sessionExpired": "Tu sesión se ha cerrado tras {{minutes}} minutos sin actividad. Vuelve a iniciar sesión."
+  },
+  "backend": {
+    "waking": "Conectando con el servidor…",
+    "error": "No se ha podido conectar con el servidor.",
+    "retry": "Reintentar"
   },
   "addresses": {
     "title": "Gestión de Direcciones",

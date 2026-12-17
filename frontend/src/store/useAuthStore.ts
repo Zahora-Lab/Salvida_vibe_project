@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabaseClient';
+import { clearIdleTimer } from '../lib/idleTimer';
 import type { UserProfile } from '../types';
 
 interface AuthState {
@@ -33,6 +34,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     })),
   logout: async () => {
     await supabase.auth.signOut();
+    clearIdleTimer();
     set({ session: null, user: null });
   },
 }));

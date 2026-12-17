@@ -18,6 +18,18 @@
   margin-top: 0.25rem;
 }
 
+/* #110: "Retry" link inside the backend-unavailable alert. */
+.auth-card__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ── Mobile ───────────────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
   .auth-card__field-row {
