@@ -8,7 +8,7 @@ import type { Swiper as SwiperType } from "swiper/types";
 import "swiper/swiper.css";
 import PLATFORM_ICONS from "../../lib/platformIcons";
 import { SalvidaLogo } from "../../assets/icons/SalvidaLogo";
-import { fetchWithRetry } from "../../lib/api";
+import { BASE_URL, fetchWithRetry } from "../../lib/api";
 import { Spinner } from "../../components/ui/spinner";
 import "./LandingPage.css";
 import videoSrc from "../../assets/video/Y0S8F6SYMHLHC1WP.mp4";
@@ -264,8 +264,6 @@ function StatCard({
 // Sections for the intersection observer
 // ---------------------------------------------------------------------------
 const SECTIONS = ["home", "servicios", "nosotros", "testimonios"] as const;
-
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 export default function LandingPage() {
   const navigate = useNavigate();
