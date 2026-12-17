@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProfile } from '@/hooks/useProfile';
+import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { AppLoader } from '../../ui/app-loader';
 
 function ProfileSync() {
@@ -12,6 +13,12 @@ function ProfileSync() {
     if (profile) setUser(profile);
   }, [profile, setUser]);
 
+  return null;
+}
+
+/** #110: closes the session after a while without interaction. */
+function IdleLogout() {
+  useIdleLogout();
   return null;
 }
 
@@ -33,6 +40,7 @@ export default function ProtectedRoute() {
   return (
     <>
       <ProfileSync />
+      <IdleLogout />
       <Outlet />
     </>
   );

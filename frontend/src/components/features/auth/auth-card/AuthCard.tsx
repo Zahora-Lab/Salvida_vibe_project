@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabaseClient';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useBackendStore } from '@/store/useBackendStore';
+import { warmUpBackend } from '@/lib/api';
+import { resetIdleTimer } from '@/lib/idleTimer';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { Button } from '@/components/ui/button';
@@ -21,6 +24,28 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setSession = useAuthStore((s) => s.setSession);
+  // #110: login and sign-up go straight to Supabase, so they don't wait for
+  // the backend. Only entering /app after a successful login waits until the
+  // backend answers (Render cold start), so the app never opens without data.
+  const backendStatus = useBackendStore((s) => s.status);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+
+  async function enterApp() {
+    setPreparing(true);
+    await warmUpBackend();
+    setPreparing(false);
+    if (useBackendStore.getState().status === 'ready') navigate('/app');
+  }
+
+  const enterAppError = loggedIn && !preparing && backendStatus === 'error' && (
+    <Alert>
+      {t('backend.error')}{' '}
+      <button type="button" className="auth-card__retry" onClick={() => void enterApp()}>
+        {t('backend.retry')}
+      </button>
+    </Alert>
+  );
 
   const [tab, setTab] = useState<Tab>(showRegister ? 'register' : 'login');
 
@@ -70,8 +95,10 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
     }
 
     if (data.session) {
+      resetIdleTimer();
       setSession(data.session);
-      navigate('/app');
+      setLoggedIn(true);
+      await enterApp();
     }
   }
 
@@ -100,8 +127,10 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
     }
 
     if (data.session) {
+      resetIdleTimer();
       setSession(data.session);
-      navigate('/app');
+      setLoggedIn(true);
+      await enterApp();
       return;
     }
 
@@ -158,8 +187,21 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
 
           {loginError && <Alert>{loginError}</Alert>}
 
-          <Button type="submit" size="lg" fullWidth className="auth-card__submit" loading={loginLoading}>
-            {loginLoading ? t('login.submitting') : t('login.submit')}
+          {enterAppError}
+
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            className="auth-card__submit"
+            loading={loginLoading || preparing}
+            disabled={loggedIn}
+          >
+            {loginLoading
+              ? t('login.submitting')
+              : preparing
+                ? t('backend.preparing')
+                : t('login.submit')}
           </Button>
         </form>
       ) : (
@@ -281,9 +323,23 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
               </Button>
             </>
           ) : (
-            <Button type="submit" size="lg" fullWidth className="auth-card__submit" loading={regLoading}>
-              {regLoading ? t('login.registerSubmitting') : t('login.registerSubmit')}
-            </Button>
+            <>
+              {enterAppError}
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                className="auth-card__submit"
+                loading={regLoading || preparing}
+                disabled={loggedIn}
+              >
+                {regLoading
+                  ? t('login.registerSubmitting')
+                  : preparing
+                    ? t('backend.preparing')
+                    : t('login.registerSubmit')}
+              </Button>
+            </>
           )}
         </form>
       )}
