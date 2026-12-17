@@ -2,6 +2,23 @@
   "installCommand": "npm install --prefix frontend",
   "outputDirectory": "frontend/dist",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://salvida-vibe-project.onrender.com/api/:path*" },
+    { "source": "/globalKpis", "destination": "https://salvida-vibe-project.onrender.com/globalKpis" },
+    { "source": "/health", "destination": "https://salvida-vibe-project.onrender.com/health" },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    },
+    {
+      "source": "/globalKpis",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    },
+    {
+      "source": "/health",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    }
   ]
 }

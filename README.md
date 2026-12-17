@@ -41,10 +41,11 @@ SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
 ```
 VITE_SUPABASE_URL=https://<proyecto>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon-key>
-VITE_API_URL=http://localhost:8000
 ```
 
 Los valores se obtienen en el dashboard de Supabase: **Settings → API**.
+
+La API se llama siempre con rutas relativas (`/api`, `/globalKpis`, `/health`): en local las redirige el proxy de Vite a `http://localhost:8000` y en producción las reescrituras de `vercel.json` a Render (#117). `VITE_API_URL` es opcional y solo hace falta para apuntar a otro backend.
 
 ## Instalación y arranque
 

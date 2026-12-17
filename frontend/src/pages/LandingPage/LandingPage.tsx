@@ -8,7 +8,7 @@ import type { Swiper as SwiperType } from "swiper/types";
 import "swiper/swiper.css";
 import PLATFORM_ICONS from "../../lib/platformIcons";
 import { SalvidaLogo } from "../../assets/icons/SalvidaLogo";
-import { fetchWithRetry, warmUpBackend } from "../../lib/api";
+import { BASE_URL, fetchWithRetry, warmUpBackend } from "../../lib/api";
 import { useBackendStore } from "../../store/useBackendStore";
 import { Spinner } from "../../components/ui/spinner";
 import "./LandingPage.css";
@@ -265,8 +265,6 @@ function StatCard({
 // Sections for the intersection observer
 // ---------------------------------------------------------------------------
 const SECTIONS = ["home", "servicios", "nosotros", "testimonios"] as const;
-
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 /**
  * #110 — Login / sign-up button that waits for the backend: while it wakes up
