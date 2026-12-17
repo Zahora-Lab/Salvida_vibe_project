@@ -845,3 +845,18 @@
   font-size: 1rem;
   line-height: 1;
 }
+
+/* #110: login buttons while the backend wakes up. */
+.lp-login--waking {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.lp-login--waking:hover,
+.lp-login--waking:active {
+  transform: none;
+}

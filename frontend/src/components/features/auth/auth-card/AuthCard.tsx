@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabaseClient';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useBackendStore } from '@/store/useBackendStore';
+import { warmUpBackend } from '@/lib/api';
+import { resetIdleTimer } from '@/lib/idleTimer';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { Button } from '@/components/ui/button';
@@ -21,6 +24,17 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setSession = useAuthStore((s) => s.setSession);
+  // #110: don't let the user in until the backend answers (Render cold start).
+  const backendStatus = useBackendStore((s) => s.status);
+  const backendReady = backendStatus === 'ready';
+  const backendAlert = backendStatus === 'error' && (
+    <Alert>
+      {t('backend.error')}{' '}
+      <button type="button" className="auth-card__retry" onClick={() => void warmUpBackend()}>
+        {t('backend.retry')}
+      </button>
+    </Alert>
+  );
 
   const [tab, setTab] = useState<Tab>(showRegister ? 'register' : 'login');
 
@@ -70,6 +84,7 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
     }
 
     if (data.session) {
+      resetIdleTimer();
       setSession(data.session);
       navigate('/app');
     }
@@ -100,6 +115,7 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
     }
 
     if (data.session) {
+      resetIdleTimer();
       setSession(data.session);
       navigate('/app');
       return;
@@ -158,8 +174,21 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
 
           {loginError && <Alert>{loginError}</Alert>}
 
-          <Button type="submit" size="lg" fullWidth className="auth-card__submit" loading={loginLoading}>
-            {loginLoading ? t('login.submitting') : t('login.submit')}
+          {backendAlert}
+
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            className="auth-card__submit"
+            loading={loginLoading || backendStatus === 'waking'}
+            disabled={!backendReady}
+          >
+            {loginLoading
+              ? t('login.submitting')
+              : backendReady
+                ? t('login.submit')
+                : t('backend.waking')}
           </Button>
         </form>
       ) : (
@@ -281,9 +310,23 @@ export default function AuthCard({ showRegister = false }: AuthCardProps) {
               </Button>
             </>
           ) : (
-            <Button type="submit" size="lg" fullWidth className="auth-card__submit" loading={regLoading}>
-              {regLoading ? t('login.registerSubmitting') : t('login.registerSubmit')}
-            </Button>
+            <>
+              {backendAlert}
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                className="auth-card__submit"
+                loading={regLoading || backendStatus === 'waking'}
+                disabled={!backendReady}
+              >
+                {regLoading
+                  ? t('login.registerSubmitting')
+                  : backendReady
+                    ? t('login.registerSubmit')
+                    : t('backend.waking')}
+              </Button>
+            </>
           )}
         </form>
       )}

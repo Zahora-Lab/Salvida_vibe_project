@@ -1,4 +1,5 @@
 import { useAuthStore } from '../store/useAuthStore';
+import { useBackendStore } from '../store/useBackendStore';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
@@ -8,22 +9,32 @@ const RETRY_DELAYS = [500, 1200, 2000, 3000, 5000];
 
 const ATTEMPT_TIMEOUT_MS = 10_000;
 
-let warmUpSent = false;
+let warmUp: Promise<void> | null = null;
 
 /**
- * #101 — Wakes the backend up as soon as the app loads, without waiting for
- * the answer: if Render spun it down, it boots while the user reads the
- * landing or types their password. Sent once per page load.
+ * #101 — Wakes the backend up as soon as the app loads: if Render spun it
+ * down, it boots while the user reads the landing or types their password.
+ * Sent once per page load (again only after a failure, e.g. from "Retry").
+ *
+ * #110: it now waits for the answer and reports it in `useBackendStore`, so
+ * the login buttons can wait until the backend is up.
  *
  * #116: calls /api/warmup, not /health — ad blockers (Brave Shields) block
  * third-party requests to /health as if it were telemetry.
  */
-export function warmUpBackend(): void {
-  if (warmUpSent) return;
-  warmUpSent = true;
-  fetch(`${BASE_URL}/api/warmup`, { cache: 'no-store' }).catch(() => {
-    /* best effort */
-  });
+export function warmUpBackend(): Promise<void> {
+  if (warmUp) return warmUp;
+  const { setStatus } = useBackendStore.getState();
+  setStatus('waking');
+  warmUp = fetchWithRetry(`${BASE_URL}/api/warmup`, { cache: 'no-store' })
+    .then(() => {
+      setStatus('ready');
+    })
+    .catch(() => {
+      setStatus('error');
+      warmUp = null;
+    });
+  return warmUp;
 }
 
 /** Single fetch attempt with its own timeout, also cut by the external signal. */
