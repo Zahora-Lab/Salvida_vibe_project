@@ -3,8 +3,8 @@ import { create } from 'zustand';
 /**
  * #110 — Whether the backend answered the wake-up call. Render's free plan
  * spins it down after 15 min without traffic and it takes about a minute to
- * boot, so the login buttons wait for `ready` instead of letting the user in
- * to an app that can't load any data yet.
+ * boot. Login itself goes to Supabase and doesn't wait, but entering /app
+ * after it waits for `ready`, so the app never opens without data.
  */
 export type BackendStatus = 'waking' | 'ready' | 'error';
 

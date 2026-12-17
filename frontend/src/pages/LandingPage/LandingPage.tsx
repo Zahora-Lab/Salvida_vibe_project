@@ -8,8 +8,7 @@ import type { Swiper as SwiperType } from "swiper/types";
 import "swiper/swiper.css";
 import PLATFORM_ICONS from "../../lib/platformIcons";
 import { SalvidaLogo } from "../../assets/icons/SalvidaLogo";
-import { BASE_URL, fetchWithRetry, warmUpBackend } from "../../lib/api";
-import { useBackendStore } from "../../store/useBackendStore";
+import { BASE_URL, fetchWithRetry } from "../../lib/api";
 import { Spinner } from "../../components/ui/spinner";
 import "./LandingPage.css";
 import videoSrc from "../../assets/video/Y0S8F6SYMHLHC1WP.mp4";
@@ -266,47 +265,8 @@ function StatCard({
 // ---------------------------------------------------------------------------
 const SECTIONS = ["home", "servicios", "nosotros", "testimonios"] as const;
 
-/**
- * #110 — Login / sign-up button that waits for the backend: while it wakes up
- * (Render cold start, ~1 min) it shows a spinner and stays disabled; if the
- * wake-up fails it offers to try again.
- */
-function LoginButton({
-  className,
-  label,
-  to = "/login",
-}: {
-  className: string;
-  label: string;
-  to?: string;
-}) {
-  const navigate = useNavigate();
-  const { t } = useTranslation();
-  const status = useBackendStore((s) => s.status);
-
-  if (status === "ready") {
-    return (
-      <button className={className} onClick={() => navigate(to)}>
-        {label}
-      </button>
-    );
-  }
-  if (status === "error") {
-    return (
-      <button className={className} onClick={() => void warmUpBackend()}>
-        {t("backend.retry")}
-      </button>
-    );
-  }
-  return (
-    <button className={`${className} lp-login--waking`} disabled aria-busy="true">
-      <Spinner size="1em" tone="current" />
-      <span>{t("backend.waking")}</span>
-    </button>
-  );
-}
-
 export default function LandingPage() {
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [activeSection, setActiveSection] = useState<string>("home");
   const [kpis, setKpis] = useState<GlobalKpis>(DEFAULT_KPIS);
@@ -488,7 +448,12 @@ export default function LandingPage() {
             )}
           </div>
 
-          <LoginButton className="lp-nav__cta" label={t("landing.nav.login")} />
+          <button
+            className="lp-nav__cta"
+            onClick={() => navigate("/login")}
+          >
+            {t("landing.nav.login")}
+          </button>
         </div>
         <div className="lp-nav__divider" />
       </nav>
@@ -506,12 +471,18 @@ export default function LandingPage() {
           <p className="lp-hero__subtitle">{t("landing.hero.subtitle")}</p>
 
           <div className="lp-hero__actions">
-            <LoginButton className="lp-hero__btn-primary" label={t("landing.hero.loginBtn")} />
-            <LoginButton
+            <button
+              className="lp-hero__btn-primary"
+              onClick={() => navigate("/login")}
+            >
+              {t("landing.hero.loginBtn")}
+            </button>
+            <button
               className="lp-hero__btn-secondary"
-              label={t("landing.hero.registerBtn")}
-              to="/login?register=true"
-            />
+              onClick={() => navigate("/login?register=true")}
+            >
+              {t("landing.hero.registerBtn")}
+            </button>
           </div>
         </section>
 

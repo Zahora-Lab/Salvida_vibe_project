@@ -544,7 +544,7 @@
     "sessionExpired": "Tu sesión se ha cerrado tras {{minutes}} minutos sin actividad. Vuelve a iniciar sesión."
   },
   "backend": {
-    "waking": "Conectando con el servidor…",
+    "preparing": "Preparando tu cuenta…",
     "error": "No se ha podido conectar con el servidor.",
     "retry": "Reintentar"
   },
