@@ -33,8 +33,11 @@ export default function ProtectedRoute() {
     return <AppLoader />;
   }
 
+  // #110: without a session (app reopened, idle logout) go to the landing, not
+  // the login: the backend wakes up while the user reads it, instead of
+  // making them wait right after typing their password.
   if (!session) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return (

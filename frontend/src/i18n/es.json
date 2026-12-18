@@ -540,8 +540,7 @@
     "goToLogin": "Ir a iniciar sesión",
     "backToHome": "Volver al inicio",
     "alreadyHaveAccount": "¿Ya tienes cuenta?",
-    "noAccount": "¿No tienes cuenta?",
-    "sessionExpired": "Tu sesión se ha cerrado tras {{minutes}} minutos sin actividad. Vuelve a iniciar sesión."
+    "noAccount": "¿No tienes cuenta?"
   },
   "backend": {
     "preparing": "Preparando tu cuenta…",
@@ -654,6 +653,8 @@
     }
   },
   "landing": {
+    "sessionExpired": "Tu sesión se ha cerrado tras {{minutes}} minutos sin actividad. Vuelve a iniciar sesión cuando quieras.",
+    "sessionExpiredClose": "Cerrar aviso",
     "nav": {
       "home": "Inicio",
       "servicios": "Servicios",
