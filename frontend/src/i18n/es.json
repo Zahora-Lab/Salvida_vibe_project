@@ -695,7 +695,7 @@
       "accessibility": "Accesibilidad",
       "email": "hola@salvida.es",
       "phone": "644 57 26 04",
-      "copy": "© 2025 Salvida. Movilidad con dignidad."
+      "copy": "© {{year}} Salvida. Movilidad con dignidad."
     }
   },
   "pricing": {
