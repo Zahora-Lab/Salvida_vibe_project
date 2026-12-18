@@ -25,6 +25,8 @@ interface ApiSocialLink {
   order: number;
 }
 
+// #106: Salvida's real profiles. Only used if /api/social-links fails; the
+// links shown come from the social_links table (Settings → RRSS).
 const DEFAULT_SOCIAL_LINKS: ApiSocialLink[] = [
   {
     id: "facebook",
@@ -37,24 +39,15 @@ const DEFAULT_SOCIAL_LINKS: ApiSocialLink[] = [
     id: "instagram",
     platform: "instagram",
     label: "Instagram",
-    url: "https://www.instagram.com",
+    url: "https://www.instagram.com/_salvida/",
     order: 1,
   },
-  {
-    id: "tiktok",
-    platform: "tiktok",
-    label: "TikTok",
-    url: "https://www.tiktok.com",
-    order: 2,
-  },
-  {
-    id: "google",
-    platform: "google",
-    label: "Google",
-    url: "https://www.google.com",
-    order: 3,
-  },
 ];
+
+// #106: platforms without a real profile yet. Their rows stay in social_links
+// (Settings → RRSS) but the landing doesn't show them; remove a platform from
+// this list once its link is real.
+const HIDDEN_SOCIAL_PLATFORMS = new Set(["tiktok", "google"]);
 
 // ---------------------------------------------------------------------------
 // Review type from API
@@ -70,7 +63,8 @@ interface ApiReview {
 }
 
 // ---------------------------------------------------------------------------
-// Static mock reviews – shown when API returns nothing
+// Static mock reviews – shown when API returns nothing.
+// #106: temporary, until there are real reviews (decided by the team).
 // ---------------------------------------------------------------------------
 const testimonials = [
   {
@@ -96,38 +90,6 @@ const testimonials = [
     name: "Carmen García",
     role: "Usuaria Frecuente",
     avatarMod: "lime",
-  },
-  {
-    quote:
-      "Mi padre lleva meses usando el servicio y cada vez que lo veo bajar solo las escaleras, sé que fue la mejor decisión. Gracias por el cuidado y la profesionalidad.",
-    initials: "LM",
-    name: "Luis Martínez",
-    role: "Familiar de Usuario",
-    avatarMod: "purple",
-  },
-  {
-    quote:
-      "Rápidos, amables y muy eficientes. Me han dado una autonomía que pensé que había perdido para siempre. Lo recomiendo sin dudarlo.",
-    initials: "AP",
-    name: "Ana Pérez",
-    role: "Usuaria desde 2024",
-    avatarMod: "mauve",
-  },
-  {
-    quote:
-      "El equipo siempre llega puntual y trata a mi abuela con una delicadeza y un respeto que nos da mucha tranquilidad a toda la familia.",
-    initials: "RS",
-    name: "Roberto Sánchez",
-    role: "Familiar de Usuaria",
-    avatarMod: "lime",
-  },
-  {
-    quote:
-      "Después de mi operación, Salvida fue clave para recuperar mi rutina. Subir y bajar de casa sin ayuda de nadie volvió a ser posible.",
-    initials: "IT",
-    name: "Isabel Torres",
-    role: "Usuaria Habitual",
-    avatarMod: "purple",
   },
 ] as const;
 
@@ -277,6 +239,9 @@ export default function LandingPage() {
   const [socialLinks, setSocialLinks] =
     useState<ApiSocialLink[]>(DEFAULT_SOCIAL_LINKS);
   const [reviews, setReviews] = useState<ApiReview[] | null>(null);
+  const visibleSocialLinks = socialLinks.filter(
+    (s) => !HIDDEN_SOCIAL_PLATFORMS.has(s.platform),
+  );
   const [popup, setPopup] = useState<PopupState | null>(null);
   const swiperRef = useRef<SwiperType | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -766,9 +731,9 @@ export default function LandingPage() {
           </div>
 
           {/* Social media */}
-          {socialLinks.length > 0 && (
+          {visibleSocialLinks.length > 0 && (
             <div className="lp-footer__social">
-              {socialLinks.map((s) => (
+              {visibleSocialLinks.map((s) => (
                 <a
                   key={s.id}
                   href={s.url}
@@ -793,7 +758,7 @@ export default function LandingPage() {
             </div>
           )}
 
-          <span className="lp-footer__copy">{t("landing.footer.copy")}</span>
+          <span className="lp-footer__copy">{t("landing.footer.copy", { year: new Date().getFullYear() })}</span>
         </div>
       </footer>
     </div>
