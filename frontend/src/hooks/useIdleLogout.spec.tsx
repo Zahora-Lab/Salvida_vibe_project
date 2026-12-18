@@ -21,7 +21,7 @@ function renderApp() {
     <MemoryRouter initialEntries={['/app']}>
       <Routes>
         <Route path="/app" element={<Protected />} />
-        <Route path="/login" element={<p>login</p>} />
+        <Route path="/" element={<p>landing</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -47,7 +47,7 @@ describe('useIdleLogout (#110)', () => {
     });
 
     expect(logout).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('login')).toBeInTheDocument();
+    expect(screen.getByText('landing')).toBeInTheDocument();
     expect(readLastActivity()).toBeNull();
   });
 
@@ -73,6 +73,6 @@ describe('useIdleLogout (#110)', () => {
     });
 
     expect(logout).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('login')).toBeInTheDocument();
+    expect(screen.getByText('landing')).toBeInTheDocument();
   });
 });

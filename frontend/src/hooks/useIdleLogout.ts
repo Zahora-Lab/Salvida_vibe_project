@@ -15,7 +15,8 @@ const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scrol
 
 /**
  * #110 — Logs the user out after `IDLE_TIMEOUT_MINUTES` (lib/idleTimer.ts) without any
- * interaction and sends them to the login with a notice. The last activity is
+ * interaction and sends them to the landing with a notice (#110: there the backend wakes up
+ * while they read, before they log in again). The last activity is
  * kept in sessionStorage so a reload doesn't restart the count, and it is
  * checked again when the app comes back to the foreground (timers don't run
  * while a phone is asleep).
@@ -35,7 +36,7 @@ export function useIdleLogout(): void {
       clearIdleTimer();
       queryClient.clear();
       await logout();
-      navigate('/login?expired=1', { replace: true });
+      navigate('/?expired=1', { replace: true });
     };
 
     const isIdle = () => Date.now() - last >= IDLE_TIMEOUT_MS;

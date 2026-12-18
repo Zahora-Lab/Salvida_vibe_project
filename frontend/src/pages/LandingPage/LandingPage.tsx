@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { IDLE_TIMEOUT_MINUTES } from "../../lib/idleTimer";
 import { useTranslation } from "react-i18next";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, A11y } from "swiper/modules";
@@ -230,6 +231,9 @@ const SECTIONS = ["home", "servicios", "nosotros", "testimonios"] as const;
 export default function LandingPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  // #110: set by useIdleLogout when the session is closed for inactivity.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sessionExpired = searchParams.get("expired") === "1";
   const [activeSection, setActiveSection] = useState<string>("home");
   const [kpis, setKpis] = useState<GlobalKpis>(DEFAULT_KPIS);
   const [kpisStatus, setKpisStatus] = useState<"loading" | "ready" | "error">(
@@ -424,6 +428,27 @@ export default function LandingPage() {
       </nav>
 
       <main className="lp-main">
+        {sessionExpired && (
+          <div className="lp-notice" role="status">
+            <span className="lp-material-icon" aria-hidden="true">
+              schedule
+            </span>
+            <p className="lp-notice__text">
+              {t("landing.sessionExpired", { minutes: IDLE_TIMEOUT_MINUTES })}
+            </p>
+            <button
+              type="button"
+              className="lp-notice__close"
+              aria-label={t("landing.sessionExpiredClose")}
+              onClick={() => setSearchParams({}, { replace: true })}
+            >
+              <span className="lp-material-icon" aria-hidden="true">
+                close
+              </span>
+            </button>
+          </div>
+        )}
+
         {/* ── Hero ── */}
         <section className="lp-hero" id="home">
           <div className="lp-hero__blobs" aria-hidden="true">
