@@ -8,12 +8,41 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Salvida" />
-    <link rel="icon" href="/icons/salvida_favicon.jpg" type="image/jpeg" />
-    <link rel="apple-touch-icon" href="/icons/salvida_favicon.jpg" />
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="msapplication-TileImage" content="/icons/salvida_favicon.jpg" />
+    <!-- #105: favicons in PNG (Google needs a multiple of 48 px). -->
+    <link rel="icon" href="/icons/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
+    <meta name="msapplication-TileImage" content="/icons/icon-192.png" />
     <meta name="msapplication-TileColor" content="#6b4691" />
+
+    <!-- #105: SEO and link previews. These are the landing's values; other
+         public routes override title, description and canonical (PageMeta). -->
     <title>Salvida – Movilidad con Dignidad</title>
+    <meta
+      name="description"
+      content="Ayudamos a las personas con movilidad reducida a salir y entrar de su hogar con seguridad y dignidad, superando las escaleras. Reserva tu servicio."
+    />
+    <link rel="canonical" href="https://salvida.es/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Salvida" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://salvida.es/" />
+    <meta property="og:title" content="Salvida – Movilidad con Dignidad" />
+    <meta
+      property="og:description"
+      content="Ayudamos a las personas con movilidad reducida a salir y entrar de su hogar con seguridad y dignidad, superando las escaleras."
+    />
+    <meta property="og:image" content="https://salvida.es/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo de Salvida y el lema «Movilidad con dignidad»" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Salvida – Movilidad con Dignidad" />
+    <meta
+      name="twitter:description"
+      content="Ayudamos a las personas con movilidad reducida a salir y entrar de su hogar con seguridad y dignidad, superando las escaleras."
+    />
+    <meta name="twitter:image" content="https://salvida.es/og-image.jpg" />
     <link
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"

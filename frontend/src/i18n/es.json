@@ -632,6 +632,27 @@
     "iosThen": "y selecciona «Añadir a pantalla de inicio»",
     "dismiss": "Cerrar"
   },
+  "seo": {
+    "login": {
+      "title": "Iniciar sesión"
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Cómo trata Salvida tus datos personales: responsable, finalidades, base legal, conservación y cómo ejercer tus derechos."
+    },
+    "terms": {
+      "title": "Términos de servicio",
+      "description": "Condiciones de uso del servicio de Salvida de ayuda para salir y entrar del hogar a personas con movilidad reducida."
+    },
+    "contact": {
+      "title": "Contacto",
+      "description": "Contacta con Salvida por teléfono o correo electrónico para resolver dudas o solicitar información sobre nuestro servicio."
+    },
+    "accessibility": {
+      "title": "Accesibilidad",
+      "description": "Compromiso de accesibilidad de Salvida: cómo hacemos que la web y el servicio sean usables por todas las personas."
+    }
+  },
   "landing": {
     "nav": {
       "home": "Inicio",
@@ -674,7 +695,7 @@
       "accessibility": "Accesibilidad",
       "email": "hola@salvida.es",
       "phone": "644 57 26 04",
-      "copy": "© 2025 Salvida. Movilidad con dignidad."
+      "copy": "© {{year}} Salvida. Movilidad con dignidad."
     }
   },
   "pricing": {
