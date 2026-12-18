@@ -17,22 +17,32 @@ export default defineConfig({
         short_name: 'Salvida',
         description: 'Portal de gestión de transporte médico adaptado',
         theme_color: '#6b4691',
+        lang: 'es',
         background_color: '#f8f9fc',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
         start_url: '/',
+        // #105: PNG icons (some platforms don't accept SVG ones to install);
+        // the SVGs stay for the push notifications and the install prompt.
         icons: [
           {
-            src: '/icons/icon-192.svg',
+            src: '/icons/icon-192.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
+            purpose: 'any',
           },
           {
-            src: '/icons/icon-512.svg',
+            src: '/icons/icon-512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
       },

@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 
 export default function Terms() {
   return (
-    <LegalPage title="Términos de Servicio" updatedDate="Enero 2025">
+    <LegalPage title="Términos de Servicio" updatedDate="Enero 2025" seo="terms">
       <div className="legal__section">
         <h2>1. Descripción del servicio</h2>
         <p>
