@@ -3,15 +3,12 @@ import { SalvidaLogo } from "@/assets/icons/SalvidaLogo";
 import { useTranslation } from "react-i18next";
 import AuthCard from "../../components/features/auth/auth-card/AuthCard";
 import { PageMeta } from "../../components/features/app/page-meta";
-import { IDLE_TIMEOUT_MINUTES } from "../../lib/idleTimer";
 import "./Login.css";
 
 export default function Login() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const showRegister = searchParams.get("register") === "true";
-  // #110: set by useIdleLogout when the session is closed for inactivity.
-  const sessionExpired = searchParams.get("expired") === "1";
 
   return (
     <div className="login">
@@ -29,12 +26,6 @@ export default function Login() {
             <h1 className="login__title">{t("login.title")}</h1>
             <p className="login__subtitle">{t("login.subtitle")}</p>
           </>
-        )}
-
-        {sessionExpired && !showRegister && (
-          <p className="login__notice" role="status">
-            {t("login.sessionExpired", { minutes: IDLE_TIMEOUT_MINUTES })}
-          </p>
         )}
 
         <AuthCard showRegister={showRegister} />
