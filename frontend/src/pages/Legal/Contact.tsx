@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 
 export default function Contact() {
   return (
-    <LegalPage title="Contacto" updatedDate="Enero 2025">
+    <LegalPage title="Contacto" updatedDate="Enero 2025" seo="contact">
       <div className="legal__section">
         <h2>Estamos aquí para ayudarte</h2>
         <p>

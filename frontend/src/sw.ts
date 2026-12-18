@@ -22,7 +22,8 @@ precacheAndRoute(self.__WB_MANIFEST)
 // except the API paths proxied to the backend (#117), e.g. opening a PDF.
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    denylist: [/^\/api(\/|$)/, /^\/globalKpis$/, /^\/health$/],
+    // #105: also any path that looks like a file (robots.txt, sitemap.xml…).
+    denylist: [/^\/api(\/|$)/, /^\/globalKpis$/, /^\/health$/, /\/[^/]+\.[a-z0-9]+$/i],
   }),
 )
 

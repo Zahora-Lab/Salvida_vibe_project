@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Política de Privacidad" updatedDate="Enero 2025">
+    <LegalPage title="Política de Privacidad" updatedDate="Enero 2025" seo="privacy">
       <div className="legal__section">
         <h2>1. Responsable del tratamiento</h2>
         <p>

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { SalvidaLogo } from "@/assets/icons/SalvidaLogo";
 import { useTranslation } from "react-i18next";
 import AuthCard from "../../components/features/auth/auth-card/AuthCard";
+import { PageMeta } from "../../components/features/app/page-meta";
 import { IDLE_TIMEOUT_MINUTES } from "../../lib/idleTimer";
 import "./Login.css";
 
@@ -14,6 +15,7 @@ export default function Login() {
 
   return (
     <div className="login">
+      <PageMeta title={t("seo.login.title")} noindex />
       <div className="login__card">
         <div className="login__logo">
           <div className="login__logo-icon">

@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 
 export default function Accessibility() {
   return (
-    <LegalPage title="Accesibilidad" updatedDate="Enero 2025">
+    <LegalPage title="Accesibilidad" updatedDate="Enero 2025" seo="accessibility">
       <div className="legal__section">
         <h2>Nuestro compromiso</h2>
         <p>
